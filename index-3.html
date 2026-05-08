@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON REALM — Strategy MMO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg-deep: #080c12;
+  --bg-mid: #0d1520;
+  --bg-panel: rgba(13,21,32,0.92);
+  --bg-card: rgba(20,32,50,0.85);
+  --gold: #c8a94a;
+  --gold-bright: #f0c84a;
+  --gold-dim: #7a6528;
+  --cyan: #3ae0e0;
+  --cyan-dim: #1a7070;
+  --red: #e03a3a;
+  --green: #3ae06a;
+  --purple: #a03ae0;
+  --border: rgba(200,169,74,0.25);
+  --border-bright: rgba(200,169,74,0.6);
+  --text-main: #d4c8a8;
+  --text-dim: #7a7060;
+  --text-bright: #f0e8c0;
+  --glow-gold: 0 0 20px rgba(200,169,74,0.4);
+  --glow-cyan: 0 0 20px rgba(58,224,224,0.4);
+  --glow-red: 0 0 20px rgba(224,58,58,0.4);
+  --panel-shadow: 0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(200,169,74,0.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(58,224,224,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(200,169,74,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(13,21,32,0.8) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== LAYOUT ===== */
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 52px 1fr 50px;
+  grid-template-columns: 220px 1fr 240px;
+  grid-template-areas:
+    "header header header"
+    "left   center right"
+    "footer footer footer";
+  z-index: 1;
+}
+
+/* ===== HEADER ===== */
+#header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  background: linear-gradient(180deg, rgba(8,12,18,0.98) 0%, rgba(13,21,32,0.95) 100%);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+}
+
+#logo {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: var(--glow-gold);
+  letter-spacing: 3px;
+  white-space: nowrap;
+  margin-right: 8px;
+}
+
+.res-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  min-width: 100px;
+}
+.res-icon { font-size: 14px; }
+.res-val { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--text-bright); }
+.res-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; }
+
+#player-info {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan-dim), var(--gold-dim));
+  border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  box-shadow: var(--glow-gold);
+}
+
+.player-name { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold-bright); }
+.player-level { font-size: 11px; color: var(--cyan); }
+
+#trophy-count { 
+  display: flex; align-items: center; gap: 4px;
+  font-family: 'Share Tech Mono'; font-size: 13px;
+  color: var(--gold-bright);
+}
+
+/* ===== LEFT PANEL ===== */
+#left-panel {
+  grid-area: left;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.ptab {
+  flex: 1;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: var(--text-dim);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.ptab:hover { color: var(--text-main); }
+.ptab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+.panel-body::-webkit-scrollbar { width: 3px; }
+.panel-body::-webkit-scrollbar-track { background: transparent; }
+.panel-body::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+/* ===== CENTER ===== */
+#center-panel {
+  grid-area: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#base-canvas {
+  width: 100%; height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+#grid-container {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center center;
+  transition: transform 0.3s;
+}
+
+.grid-row { display: flex; }
+.grid-cell {
+  width: 44px; height: 44px;
+  border: 1px solid rgba(200,169,74,0.06);
+  position: relative;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.grid-cell:hover { background: rgba(200,169,74,0.07); }
+.grid-cell.valid-place { background: rgba(58,224,224,0.12); border-color: rgba(58,224,224,0.4); }
+.grid-cell.invalid-place { background: rgba(224,58,58,0.12); border-color: rgba(224,58,58,0.4); }
+
+/* ===== BUILDING SPRITES ===== */
+.building {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+  z-index: 5;
+  border-radius: 4px;
+}
+.building:hover { transform: scale(1.05); z-index: 10; }
+.building.selected { 
+  box-shadow: 0 0 0 2px var(--cyan), var(--glow-cyan);
+  z-index: 20;
+}
+.building.upgrading { animation: upgradeGlow 1.5s ease-in-out infinite; }
+
+@keyframes upgradeGlow {
+  0%,100% { box-shadow: 0 0 8px rgba(200,169,74,0.4); }
+  50% { box-shadow: 0 0 20px rgba(200,169,74,0.9); }
+}
+
+.bld-sprite {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+}
+.bld-level {
+  position: absolute;
+  top: -8px; right: -4px;
+  background: var(--gold);
+  color: #000;
+  font-size: 9px;
+  font-weight: 700;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Share Tech Mono';
+}
+.bld-hp-bar {
+  position: absolute;
+  bottom: -6px;
+  left: 0; right: 0;
+  height: 3px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bld-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), #2ab840);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.progress-bar-container {
+  position: absolute;
+  bottom: -14px;
+  left: 0; right: 0;
+  height: 4px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  border-radius: 2px;
+  transition: width 0.5s linear;
+}
+
+/* floating resource text */
+.float-res {
+  position: absolute;
+  font-family: 'Share Tech Mono';
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: floatUp 1.5s ease-out forwards;
+  z-index: 50;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+
+/* ===== RIGHT PANEL ===== */
+#right-panel {
+  grid-area: right;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== FOOTER ===== */
+#footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  background: linear-gradient(0deg, rgba(8,12,18,0.98) 0%, rgba(13,21,32,0.95) 100%);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+}
+
+.footer-btn {
+  padding: 6px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.footer-btn:hover {
+  background: rgba(200,169,74,0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: var(--glow-gold);
+}
+.footer-btn.danger:hover {
+  background: rgba(224,58,58,0.15);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+#world-status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ===== CARDS ===== */
+.bld-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bld-card:hover {
+  border-color: var(--gold);
+  background: rgba(200,169,74,0.08);
+}
+.bld-card.placing {
+  border-color: var(--cyan);
+  background: rgba(58,224,224,0.1);
+}
+.bld-card-icon { font-size: 22px; }
+.bld-card-info { flex: 1; }
+.bld-card-name { font-family: 'Cinzel', serif; font-size: 12px; color: var(--text-bright); }
+.bld-card-cost { font-family: 'Share Tech Mono'; font-size: 10px; color: var(--gold); }
+.bld-card-desc { font-size: 10px; color: var(--text-dim); }
+
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 6px 0 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+/* ===== MODAL / OVERLAY ===== */
+#modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+#modal-overlay.open { display: flex; }
+
+#modal-box {
+  background: var(--bg-mid);
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  min-width: 340px;
+  max-width: 500px;
+  box-shadow: var(--panel-shadow), var(--glow-gold);
+  animation: modalIn 0.25s ease-out;
+  overflow: hidden;
+}
+@keyframes modalIn {
+  from { transform: scale(0.85) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, rgba(200,169,74,0.08), transparent);
+}
+.modal-title { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); }
+.modal-close {
+  width: 24px; height: 24px;
+  background: rgba(224,58,58,0.15);
+  border: 1px solid rgba(224,58,58,0.4);
+  border-radius: 4px;
+  color: var(--red);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: rgba(224,58,58,0.3); }
+.modal-body { padding: 16px; }
+
+/* ===== COMBAT OVERLAY ===== */
+#combat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#combat-overlay.open { display: flex; }
+
+#combat-arena {
+  width: 580px;
+  height: 380px;
+  background: linear-gradient(180deg, #0a1a0a 0%, #0d150d 60%, #1a0d0d 100%);
+  border: 2px solid rgba(224,58,58,0.4);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(224,58,58,0.2);
+}
+#combat-arena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 20px, rgba(58,224,58,0.03) 20px, rgba(58,224,58,0.03) 21px
+  ),
+  repeating-linear-gradient(
+    90deg, transparent, transparent 20px, rgba(58,224,58,0.03) 20px, rgba(58,224,58,0.03) 21px
+  );
+}
+
+.combat-unit {
+  position: absolute;
+  font-size: 18px;
+  transition: all 0.3s;
+  filter: drop-shadow(0 0 6px rgba(58,224,58,0.5));
+}
+.combat-unit.enemy { filter: drop-shadow(0 0 6px rgba(224,58,58,0.7)); }
+
+.combat-explosion {
+  position: absolute;
+  font-size: 24px;
+  animation: explode 0.5s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes explode {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* ===== NOTIFICATION ===== */
+#notif-container {
+  position: fixed;
+  top: 60px; right: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.notif {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--text-bright);
+  max-width: 280px;
+  animation: notifIn 0.3s ease-out, notifOut 0.3s ease-in 3.7s forwards;
+  box-shadow: var(--panel-shadow);
+}
+.notif.warn { border-left-color: var(--red); }
+.notif.good { border-left-color: var(--green); }
+.notif.info { border-left-color: var(--cyan); }
+@keyframes notifIn {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes notifOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(30px); opacity: 0; }
+}
+
+/* ===== LEADERBOARD ===== */
+.lb-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border-bottom: 1px solid rgba(200,169,74,0.06);
+}
+.lb-entry.self { background: rgba(200,169,74,0.08); border-color: var(--border); }
+.lb-rank { font-family: 'Share Tech Mono'; font-size: 12px; color: var(--gold-dim); width: 20px; }
+.lb-avatar { font-size: 14px; }
+.lb-name { flex: 1; font-size: 12px; color: var(--text-main); }
+.lb-trophies { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--gold); }
+
+/* ===== TROOP CARD ===== */
+.troop-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.troop-card .ticon { font-size: 20px; }
+.troop-card .tinfo { flex: 1; }
+.troop-card .tname { font-family: 'Cinzel', serif; font-size: 11px; color: var(--text-bright); }
+.troop-card .tstats { font-size: 10px; color: var(--text-dim); }
+.troop-card .tcost { font-family: 'Share Tech Mono'; font-size: 10px; color: var(--gold); }
+.troop-btn {
+  padding: 4px 10px;
+  background: rgba(200,169,74,0.15);
+  border: 1px solid var(--gold-dim);
+  border-radius: 4px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.troop-btn:hover { background: rgba(200,169,74,0.3); }
+
+/* ===== WORLD EVENTS ===== */
+.event-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 6px;
+  border-left: 3px solid var(--gold);
+}
+.event-card.danger { border-left-color: var(--red); }
+.event-card.boost { border-left-color: var(--green); }
+.event-name { font-family: 'Cinzel', serif; font-size: 12px; color: var(--text-bright); margin-bottom: 3px; }
+.event-desc { font-size: 11px; color: var(--text-dim); }
+.event-timer { font-family: 'Share Tech Mono'; font-size: 10px; color: var(--cyan); margin-top: 4px; }
+
+/* ===== ALLIANCE ===== */
+.alliance-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.am-avatar { font-size: 14px; }
+.am-name { flex: 1; font-size: 12px; }
+.am-rank { font-size: 10px; color: var(--gold); }
+.am-online { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 4px var(--green); }
+.am-offline { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); }
+
+/* ===== STATS ===== */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(200,169,74,0.06);
+  font-size: 12px;
+}
+.stat-label { color: var(--text-dim); }
+.stat-val { color: var(--text-bright); font-family: 'Share Tech Mono'; font-size: 11px; }
+
+/* ===== WEATHER ===== */
+#weather-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+.rain-drop {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(100,180,255,0.5));
+  animation: rainFall linear infinite;
+}
+@keyframes rainFall {
+  from { transform: translateY(-20px); }
+  to { transform: translateY(calc(100vh + 20px)); }
+}
+.snow-flake {
+  position: absolute;
+  color: rgba(255,255,255,0.5);
+  animation: snowFall linear infinite;
+}
+@keyframes snowFall {
+  from { transform: translateY(-20px) rotate(0deg); }
+  to { transform: translateY(calc(100vh + 20px)) rotate(360deg); }
+}
+
+/* ===== SCREEN SHAKE ===== */
+@keyframes screenShake {
+  0%,100% { transform: translate(0,0); }
+  10% { transform: translate(-4px, 2px); }
+  20% { transform: translate(4px, -2px); }
+  30% { transform: translate(-3px, -3px); }
+  40% { transform: translate(3px, 3px); }
+  50% { transform: translate(-2px, 2px); }
+  60% { transform: translate(2px, -2px); }
+  70% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+  90% { transform: translate(-1px, 0); }
+}
+.shake { animation: screenShake 0.4s ease-out; }
+
+/* ===== XP BAR ===== */
+#xp-bar-wrap {
+  flex: 1;
+  max-width: 180px;
+  height: 8px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ===== SEASON BADGE ===== */
+#season-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+#season-badge.spring { background: rgba(58,224,106,0.15); border-color: rgba(58,224,106,0.4); color: #3ae06a; }
+#season-badge.summer { background: rgba(224,180,58,0.15); border-color: rgba(224,180,58,0.4); color: #e0b43a; }
+#season-badge.autumn { background: rgba(224,100,58,0.15); border-color: rgba(224,100,58,0.4); color: #e0643a; }
+#season-badge.winter { background: rgba(100,180,255,0.15); border-color: rgba(100,180,255,0.4); color: #64b4ff; }
+
+/* ===== MINIMAP ===== */
+#minimap {
+  position: absolute;
+  bottom: 8px; right: 8px;
+  width: 100px; height: 80px;
+  background: rgba(8,12,18,0.9);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  z-index: 20;
+}
+
+/* ===== LOAD SCREEN ===== */
+#load-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-deep);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+#load-title {
+  font-family: 'Cinzel', serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: var(--glow-gold), 0 0 60px rgba(200,169,74,0.2);
+  letter-spacing: 6px;
+  animation: titlePulse 2s ease-in-out infinite;
+}
+@keyframes titlePulse {
+  0%,100% { text-shadow: var(--glow-gold); }
+  50% { text-shadow: 0 0 40px rgba(200,169,74,0.8), var(--glow-gold); }
+}
+#load-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+#load-bar {
+  width: 300px; height: 4px;
+  background: rgba(200,169,74,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#load-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  border-radius: 2px;
+  transition: width 0.1s;
+}
+#load-status { font-family: 'Share Tech Mono'; font-size: 11px; color: var(--text-dim); }
+
+/* ===== USERNAME SCREEN ===== */
+#username-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 900;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+#username-screen.open { display: flex; }
+#username-box {
+  background: var(--bg-mid);
+  border: 1px solid var(--border-bright);
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: var(--panel-shadow), var(--glow-gold);
+  animation: modalIn 0.3s ease-out;
+}
+.us-title { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold); margin-bottom: 8px; }
+.us-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+.us-input {
+  width: 240px;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-bright);
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 16px;
+  display: block;
+  margin-left: auto; margin-right: auto;
+}
+.us-input:focus { border-color: var(--gold); box-shadow: var(--glow-gold); }
+.us-btn {
+  padding: 10px 32px;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  border: none;
+  border-radius: 6px;
+  color: #000;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 2px;
+}
+.us-btn:hover { box-shadow: var(--glow-gold); transform: scale(1.03); }
+
+/* ===== BUTTON STYLES ===== */
+.btn-primary {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, rgba(200,169,74,0.2), rgba(200,169,74,0.3));
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+  color: var(--gold);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  width: 100%;
+  margin-top: 6px;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, rgba(200,169,74,0.35), rgba(200,169,74,0.5));
+  box-shadow: var(--glow-gold);
+}
+.btn-red {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(224,58,58,0.1);
+}
+.btn-red:hover {
+  background: rgba(224,58,58,0.2);
+  box-shadow: var(--glow-red);
+}
+.btn-green {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(58,224,106,0.1);
+}
+.btn-green:hover { background: rgba(58,224,106,0.2); }
+
+/* build info panel */
+#build-info {
+  position: absolute;
+  bottom: 60px; left: 50%; transform: translateX(-50%);
+  background: rgba(8,12,18,0.95);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  padding: 12px 20px;
+  display: none;
+  gap: 12px;
+  align-items: center;
+  z-index: 30;
+  backdrop-filter: blur(8px);
+  box-shadow: var(--panel-shadow);
+  animation: slideUp 0.2s ease-out;
+  min-width: 320px;
+}
+@keyframes slideUp {
+  from { transform: translateX(-50%) translateY(10px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+#build-info.open { display: flex; }
+#build-info .bi-icon { font-size: 32px; }
+#build-info .bi-info { flex: 1; }
+#build-info .bi-name { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold); }
+#build-info .bi-stats { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+#build-info .bi-actions { display: flex; gap: 6px; flex-direction: column; }
+
+.progress-timer {
+  font-family: 'Share Tech Mono';
+  font-size: 10px;
+  color: var(--gold);
+  text-align: center;
+  margin-top: 2px;
+}
+
+#time-display {
+  font-family: 'Share Tech Mono';
+  font-size: 12px;
+  color: var(--cyan);
+}
+
+/* research tree */
+.research-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.research-node:hover { border-color: var(--purple); background: rgba(160,58,224,0.08); }
+.research-node.researched { border-color: var(--green); background: rgba(58,224,106,0.05); }
+.research-node.locked { opacity: 0.5; cursor: not-allowed; }
+.rn-name { font-family: 'Cinzel', serif; font-size: 11px; color: var(--text-bright); }
+.rn-desc { font-size: 10px; color: var(--text-dim); }
+.rn-cost { font-family: 'Share Tech Mono'; font-size: 10px; color: var(--purple); }
+
+#battle-log {
+  font-family: 'Share Tech Mono';
+  font-size: 10px;
+  max-height: 80px;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+  padding: 6px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+#battle-log::-webkit-scrollbar { width: 2px; }
+#battle-log::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+.wave-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+canvas#combat-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<!-- LOAD SCREEN -->
+<div id="load-screen">
+  <div id="load-title">IRON REALM</div>
+  <div id="load-sub">Strategy · Alliance · Conquest</div>
+  <div id="load-bar"><div id="load-bar-fill" style="width:0%"></div></div>
+  <div id="load-status">Initializing systems...</div>
+</div>
+
+<!-- USERNAME SCREEN -->
+<div id="username-screen">
+  <div id="username-box">
+    <div class="us-title">⚔️ Name Your Realm</div>
+    <div class="us-sub">Your legend begins here, Commander.</div>
+    <input type="text" class="us-input" id="username-input" placeholder="Enter username" maxlength="16">
+    <button class="us-btn" onclick="Engine.createPlayer()">ENTER REALM</button>
+  </div>
+</div>
+
+<!-- GAME CONTAINER -->
+<div id="game-container">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="logo">⚔ IRON REALM</div>
+    <div class="res-bar"><span class="res-icon">🪙</span><div><div class="res-val" id="res-gold">0</div><div class="res-label">Gold</div></div></div>
+    <div class="res-bar"><span class="res-icon">🪵</span><div><div class="res-val" id="res-wood">0</div><div class="res-label">Wood</div></div></div>
+    <div class="res-bar"><span class="res-icon">🪨</span><div><div class="res-val" id="res-stone">0</div><div class="res-label">Stone</div></div></div>
+    <div class="res-bar"><span class="res-icon">🌾</span><div><div class="res-val" id="res-food">0</div><div class="res-label">Food</div></div></div>
+    <div class="res-bar"><span class="res-icon">💎</span><div><div class="res-val" id="res-gems">0</div><div class="res-label">Gems</div></div></div>
+    <div style="margin-left:8px;">
+      <div id="xp-bar-wrap"><div id="xp-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div id="player-info">
+      <div id="season-badge" class="spring">Spring</div>
+      <div id="time-display">12:00</div>
+      <div class="player-avatar" id="player-avatar">⚔</div>
+      <div>
+        <div class="player-name" id="player-name-display">Commander</div>
+        <div class="player-level" id="player-level-display">Lv.1 · 0 XP</div>
+      </div>
+      <div id="trophy-count">🏆 <span id="trophy-val">0</span></div>
+    </div>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <div id="left-panel">
+    <div class="panel-tabs">
+      <div class="ptab active" onclick="Engine.UI.switchLeftTab('build')" id="ltab-build">Build</div>
+      <div class="ptab" onclick="Engine.UI.switchLeftTab('troops')" id="ltab-troops">Troops</div>
+      <div class="ptab" onclick="Engine.UI.switchLeftTab('research')" id="ltab-research">Research</div>
+      <div class="ptab" onclick="Engine.UI.switchLeftTab('stats')" id="ltab-stats">Stats</div>
+    </div>
+    <div class="panel-body" id="left-body">
+      <!-- Dynamic content -->
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div id="center-panel">
+    <div id="base-canvas">
+      <div id="weather-overlay"></div>
+      <div id="grid-container"></div>
+    </div>
+    <div id="build-info">
+      <div class="bi-icon" id="bi-icon">🏰</div>
+      <div class="bi-info">
+        <div class="bi-name" id="bi-name">Building</div>
+        <div class="bi-stats" id="bi-stats">Level 1</div>
+      </div>
+      <div class="bi-actions">
+        <button class="btn-primary" id="bi-upgrade-btn" onclick="Engine.upgradeSelected()">⬆ Upgrade</button>
+        <button class="btn-primary btn-red" id="bi-sell-btn" onclick="Engine.sellSelected()">💰 Sell</button>
+        <button class="btn-primary" onclick="Engine.UI.closeBuildInfo()">✕ Close</button>
+      </div>
+    </div>
+    <div id="minimap" id="minimap-canvas"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="right-panel">
+    <div class="panel-tabs">
+      <div class="ptab active" onclick="Engine.UI.switchRightTab('world')" id="rtab-world">World</div>
+      <div class="ptab" onclick="Engine.UI.switchRightTab('alliance')" id="rtab-alliance">Alliance</div>
+      <div class="ptab" onclick="Engine.UI.switchRightTab('leaderboard')" id="rtab-leaderboard">Ranks</div>
+      <div class="ptab" onclick="Engine.UI.switchRightTab('battle')" id="rtab-battle">Battle</div>
+    </div>
+    <div class="panel-body" id="right-body">
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div id="footer">
+    <button class="footer-btn" onclick="Engine.startAttack()">⚔ ATTACK</button>
+    <button class="footer-btn" onclick="Engine.UI.openModal('alliance')">🛡 ALLIANCE</button>
+    <button class="footer-btn" onclick="Engine.collectAllResources()">💰 COLLECT</button>
+    <button class="footer-btn" onclick="Engine.Save.manual()">💾 SAVE</button>
+    <button class="footer-btn" onclick="Engine.openShop()">🏪 SHOP</button>
+    <button class="footer-btn danger" onclick="Engine.confirmReset()">🔄 RESET</button>
+    <div id="world-status">
+      <div class="status-dot"></div>
+      <span id="world-status-text">World Active</span>
+      <span id="online-count">👥 <span id="online-val">0</span> online</span>
+      <span id="game-clock" style="font-family:'Share Tech Mono';font-size:11px;color:var(--gold)">Day 1</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)Engine.UI.closeModal()">
+  <div id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <div class="modal-close" onclick="Engine.UI.closeModal()">✕</div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- COMBAT OVERLAY -->
+<div id="combat-overlay">
+  <div style="font-family:'Cinzel',serif;font-size:22px;color:var(--red);margin-bottom:12px;text-shadow:var(--glow-red)">⚔ BATTLE IN PROGRESS ⚔</div>
+  <div id="combat-arena">
+    <canvas id="combat-canvas"></canvas>
+  </div>
+  <div id="battle-log" style="width:580px;margin-top:8px;"></div>
+  <div style="display:flex;gap:10px;margin-top:10px;" id="combat-footer">
+    <div class="wave-indicator" id="wave-indicator">Wave 1/3</div>
+    <button class="btn-primary" style="flex:1;" onclick="Engine.Combat.skipBattle()">⏭ Skip Battle</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notif-container"></div>
+
+<script>
+// ============================================================
+// IRON REALM — FULL ENGINE v1.0
+// ============================================================
+
+const Engine = (() => {
+
+// ===== CONSTANTS =====
+const GRID_SIZE = 18;
+const CELL_SIZE = 44;
+const SEASONS = ['spring','summer','autumn','winter'];
+const WEATHERS = ['clear','rain','fog','storm','snow','heatwave'];
+
+// ===== BUILDING DEFINITIONS =====
+const BUILDING_DEFS = {
+  townhall:   { name:'Town Hall', icon:'🏰', size:2, category:'Utility', baseCost:{gold:0}, baseHP:2000, prod:{}, desc:'Your seat of power. Upgrade to unlock all.', maxLevel:10, upgradeCost:(l)=>({gold:500*l*l,stone:200*l}), upgradeTime:(l)=>l*60, provides:'base_level' },
+  goldmine:   { name:'Gold Mine', icon:'⛏️', size:1, category:'Resource', baseCost:{gold:100,wood:50}, baseHP:500, prod:{gold:8}, desc:'Generates gold over time.', maxLevel:8, upgradeCost:(l)=>({gold:200*l,wood:100*l}), upgradeTime:(l)=>l*30, provides:'gold' },
+  lumbermill: { name:'Lumber Mill', icon:'🪵', size:1, category:'Resource', baseCost:{gold:80,stone:30}, baseHP:450, prod:{wood:6}, desc:'Harvests timber.', maxLevel:8, upgradeCost:(l)=>({gold:150*l,stone:80*l}), upgradeTime:(l)=>l*25 },
+  quarry:     { name:'Quarry', icon:'🪨', size:1, category:'Resource', baseCost:{gold:120,wood:60}, baseHP:600, prod:{stone:5}, desc:'Extracts stone.', maxLevel:8, upgradeCost:(l)=>({gold:180*l,wood:100*l}), upgradeTime:(l)=>l*35 },
+  farm:       { name:'Farm', icon:'🌾', size:2, category:'Resource', baseCost:{gold:60,wood:40}, baseHP:300, prod:{food:10}, desc:'Feeds your troops.', maxLevel:8, upgradeCost:(l)=>({gold:100*l,wood:60*l}), upgradeTime:(l)=>l*20 },
+  barracks:   { name:'Barracks', icon:'⚔️', size:2, category:'Military', baseCost:{gold:300,wood:100}, baseHP:800, prod:{}, desc:'Trains your army.', maxLevel:10, upgradeCost:(l)=>({gold:400*l,stone:150*l}), upgradeTime:(l)=>l*45, provides:'train_cap' },
+  tower:      { name:'Archer Tower', icon:'🗼', size:1, category:'Defense', baseCost:{gold:250,stone:100}, baseHP:700, prod:{}, attack:25, range:3, desc:'Rains arrows on enemies.', maxLevel:10, upgradeCost:(l)=>({gold:300*l,stone:120*l}), upgradeTime:(l)=>l*40 },
+  wall:       { name:'Wall', icon:'🧱', size:1, category:'Defense', baseCost:{gold:50,stone:80}, baseHP:1200, prod:{}, desc:'Sturdy fortification.', maxLevel:10, upgradeCost:(l)=>({gold:80*l,stone:100*l}), upgradeTime:(l)=>l*15 },
+  cannon:     { name:'Cannon', icon:'💣', size:1, category:'Defense', baseCost:{gold:400,stone:200}, baseHP:600, prod:{}, attack:60, range:4, desc:'Heavy artillery.', maxLevel:8, upgradeCost:(l)=>({gold:500*l,stone:300*l}), upgradeTime:(l)=>l*50 },
+  vault:      { name:'Treasury', icon:'🏦', size:2, category:'Utility', baseCost:{gold:400,stone:200}, baseHP:1000, prod:{}, desc:'Protects resources from raids.', maxLevel:8, upgradeCost:(l)=>({gold:600*l,stone:250*l}), upgradeTime:(l)=>l*45 },
+  lab:        { name:'Research Lab', icon:'🔬', size:2, category:'Research', baseCost:{gold:600,stone:300}, baseHP:400, prod:{}, desc:'Enables technology research.', maxLevel:5, upgradeCost:(l)=>({gold:800*l,stone:400*l,gems:10}), upgradeTime:(l)=>l*90 },
+  house:      { name:'House', icon:'🏠', size:1, category:'Housing', baseCost:{gold:80,wood:80}, baseHP:300, prod:{}, desc:'Housing for troops.', maxLevel:5, upgradeCost:(l)=>({gold:100*l,wood:100*l}), upgradeTime:(l)=>l*15, provides:'pop' },
+  market:     { name:'Market', icon:'🏪', size:2, category:'Utility', baseCost:{gold:500,wood:150}, baseHP:400, prod:{gems:0.5}, desc:'Trades resources for gems.', maxLevel:5, upgradeCost:(l)=>({gold:700*l,wood:200*l}), upgradeTime:(l)=>l*60 },
+  castle:     { name:'Castle', icon:'🏯', size:3, category:'Defense', baseCost:{gold:2000,stone:1000,wood:500}, baseHP:5000, prod:{}, attack:80, range:5, desc:'Ultimate fortress.', maxLevel:5, upgradeCost:(l)=>({gold:3000*l,stone:1500*l}), upgradeTime:(l)=>l*120 },
+};
+
+// ===== TROOP DEFINITIONS =====
+const TROOP_DEFS = {
+  swordsman: { name:'Swordsman', icon:'🗡️', hp:120, dmg:25, speed:2, range:1, cost:{gold:50,food:5}, trainTime:15, pop:1, type:'infantry', desc:'Basic melee fighter.' },
+  archer:    { name:'Archer',    icon:'🏹', hp:80,  dmg:35, speed:2, range:4, cost:{gold:70,wood:10}, trainTime:20, pop:1, type:'ranged', desc:'Ranged attacker.' },
+  knight:    { name:'Knight',    icon:'🤺', hp:280, dmg:55, speed:1, range:1, cost:{gold:150,food:15}, trainTime:45, pop:2, type:'heavy', desc:'Heavy cavalry.' },
+  healer:    { name:'Healer',    icon:'⚕️', hp:90,  dmg:5, speed:2, range:3, cost:{gold:120,gems:5}, trainTime:30, pop:1, type:'support', desc:'Restores ally HP.' },
+  catapult:  { name:'Catapult',  icon:'🏗️', hp:200, dmg:100,speed:1, range:6, cost:{gold:300,wood:100,stone:50}, trainTime:90, pop:3, type:'siege', desc:'Destroys walls.' },
+  dragon:    { name:'Dragon',    icon:'🐉', hp:500, dmg:150,speed:3, range:4, cost:{gold:800,gems:20,food:50}, trainTime:180, pop:5, type:'flying', desc:'Elite air unit.' },
+  wizard:    { name:'Wizard',    icon:'🧙', hp:110, dmg:80, speed:2, range:5, cost:{gold:200,gems:10}, trainTime:60, pop:2, type:'elite', desc:'Casts area spells.' },
+};
+
+// ===== RESEARCH DEFS =====
+const RESEARCH_DEFS = [
+  { id:'r_dmg', name:'Battle Tactics', icon:'⚔️', desc:'+10% troop damage', cost:{gold:500,gems:5}, time:120, effect:'dmg_bonus', val:0.1, req:null },
+  { id:'r_hp', name:'Iron Armor', icon:'🛡️', desc:'+15% troop HP', cost:{gold:600,stone:100}, time:150, effect:'hp_bonus', val:0.15, req:'r_dmg' },
+  { id:'r_prod', name:'Efficient Mining', icon:'⛏️', desc:'+20% resource production', cost:{gold:400,wood:100}, time:100, effect:'prod_bonus', val:0.2, req:null },
+  { id:'r_speed', name:'Swift March', icon:'💨', desc:'+25% troop speed', cost:{gold:350,food:200}, time:90, effect:'speed_bonus', val:0.25, req:'r_hp' },
+  { id:'r_def', name:'Fortification', icon:'🧱', desc:'+30% building HP', cost:{gold:700,stone:300}, time:180, effect:'def_bonus', val:0.3, req:'r_prod' },
+  { id:'r_loot', name:'Pillager Doctrine', icon:'💰', desc:'+40% raid loot', cost:{gold:900,gems:15}, time:200, effect:'loot_bonus', val:0.4, req:'r_dmg' },
+];
+
+// ===== GLOBAL SERVER DB (Simulated) =====
+let GLOBAL_SERVER_DB = {
+  players: {},
+  alliances: {
+    'IRON_FIST': { name:'Iron Fist', id:'IRON_FIST', level:3, members:[], resources:{gold:50000}, wars:[], tag:'[IF]' },
+    'STORM_EAGLES': { name:'Storm Eagles', id:'STORM_EAGLES', level:2, members:[], resources:{gold:30000}, wars:[], tag:'[SE]' },
+  },
+  leaderboard: [],
+  world: {
+    day: 1, hour: 12, minute: 0,
+    season: 'spring', weather: 'clear',
+    events: [],
+    economy: { goldMult:1, woodMult:1, stoneMult:1, foodMult:1 },
+    lastUpdated: Date.now()
+  },
+  wars: [],
+  globalEvents: []
+};
+
+// ===== STATE =====
+let STATE = {
+  player: null,
+  buildings: [],
+  troops: {},
+  research: {},
+  selectedBuilding: null,
+  placingBuilding: null,
+  grid: [],
+  resources: { gold:500, wood:300, stone:200, food:200, gems:20 },
+  maxResources: { gold:5000, wood:3000, stone:2500, food:2000, gems:500 },
+  xp: 0, level: 1,
+  trophies: 100,
+  loginStreak: 1,
+  totalBuilt: 0, totalAttacks: 0, totalWins: 0, totalResources: 0,
+  army: { swordsman:5, archer:3, knight:1 },
+  day: 1, totalTicks: 0,
+  season: 'spring', weather: 'clear', hour: 12, minute: 0,
+  allianceId: null,
+  quests: [],
+  achievements: [],
+  worldBonus: {},
+  researchBonuses: {},
+  productionRates: { gold:0, wood:0, stone:0, food:0, gems:0 },
+  attackHistory: [],
+  saveVersion: 2,
+};
+
+// ===== HELPERS =====
+function uid() { return Math.random().toString(36).substr(2,9); }
+function clamp(v,min,max) { return Math.max(min,Math.min(max,v)); }
+function lerp(a,b,t) { return a+(b-a)*t; }
+function fmt(n) {
+  n = Math.floor(n);
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toString();
+}
+function fmtTime(secs) {
+  if(secs<=0) return '00:00';
+  const h=Math.floor(secs/3600), m=Math.floor((secs%3600)/60), s=Math.floor(secs%60);
+  if(h>0) return `${h}h ${m}m`;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function randInt(a,b) { return Math.floor(Math.random()*(b-a+1))+a; }
+function randChoice(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function canAfford(cost) {
+  return Object.entries(cost).every(([r,v])=>STATE.resources[r]>=v);
+}
+function spend(cost) {
+  if(!canAfford(cost)) return false;
+  Object.entries(cost).forEach(([r,v])=>{ STATE.resources[r]-=v; });
+  return true;
+}
+
+// ===== INIT GRID =====
+function initGrid() {
+  STATE.grid = Array(GRID_SIZE).fill(null).map(()=>Array(GRID_SIZE).fill(0));
+}
+
+// ===== SAVE SYSTEM =====
+const Save = {
+  key: 'ironrealm_v2',
+  backupKey: 'ironrealm_backup',
+  manual() {
+    this.save();
+    notify('Game saved!','good');
+  },
+  save() {
+    try {
+      const data = JSON.stringify({ state: STATE, buildings: STATE.buildings, ts: Date.now(), ver: 2 });
+      localStorage.setItem(this.key, data);
+      // backup every 5 saves
+      if(Math.random()<0.2) localStorage.setItem(this.backupKey, data);
+    } catch(e) { notify('Save failed!','warn'); }
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(this.key);
+      if(!raw) return false;
+      const data = JSON.parse(raw);
+      if(!data || !data.state) return false;
+      if(data.ver !== 2) { this.migrate(data); return true; }
+      Object.assign(STATE, data.state);
+      STATE.buildings = data.buildings || [];
+      // offline progress
+      this.applyOffline(data.ts);
+      return true;
+    } catch(e) {
+      // try backup
+      try {
+        const bk = localStorage.getItem(this.backupKey);
+        if(bk) { const d=JSON.parse(bk); Object.assign(STATE,d.state); STATE.buildings=d.buildings||[]; return true; }
+      } catch(_) {}
+      return false;
+    }
+  },
+  applyOffline(lastTs) {
+    const elapsed = Math.min((Date.now()-lastTs)/1000, 3600*8); // cap 8h
+    if(elapsed < 5) return;
+    STATE.buildings.forEach(b=>{
+      const def = BUILDING_DEFS[b.type];
+      if(!def.prod) return;
+      const mult = getProductionMult();
+      Object.entries(def.prod).forEach(([r,v])=>{
+        STATE.resources[r] = Math.min(STATE.maxResources[r]||9999,
+          (STATE.resources[r]||0) + v*b.level*elapsed*mult);
+      });
+    });
+    if(elapsed>30) notify(`Welcome back! Offline for ${fmtTime(elapsed)}. Resources collected.`,'info');
+  },
+  migrate(data) {
+    if(data.state) { Object.assign(STATE, data.state); STATE.buildings=data.buildings||[]; }
+  }
+};
+
+// ===== SYNC SYSTEM =====
+const Sync = {
+  lastSync: 0,
+  interval: 15000,
+  push() {
+    if(!STATE.player) return;
+    GLOBAL_SERVER_DB.players[STATE.player.id] = {
+      id: STATE.player.id,
+      username: STATE.player.username,
+      level: STATE.level,
+      trophies: STATE.trophies,
+      resources: {...STATE.resources},
+      allianceId: STATE.allianceId,
+      buildings: STATE.buildings.length,
+      wins: STATE.totalWins,
+      attacks: STATE.totalAttacks,
+      lastActive: Date.now(),
+      army: STATE.army
+    };
+  },
+  pull() {
+    const world = GLOBAL_SERVER_DB.world;
+    STATE.season = world.season;
+    STATE.weather = world.weather;
+    STATE.day = world.day;
+    this.updateLeaderboard();
+    this.simulateAI();
+  },
+  updateLeaderboard() {
+    const entries = Object.values(GLOBAL_SERVER_DB.players)
+      .sort((a,b)=>b.trophies-a.trophies);
+    GLOBAL_SERVER_DB.leaderboard = entries;
+  },
+  simulateAI() {
+    // AI players act
+    Object.values(GLOBAL_SERVER_DB.players).forEach(p=>{
+      if(p.id === STATE.player?.id) return;
+      if(Math.random()<0.1) p.trophies += randInt(-3,8);
+      if(Math.random()<0.05) {
+        p.resources.gold = Math.min(10000, (p.resources.gold||0) + randInt(100,500));
+      }
+    });
+  },
+  sync() {
+    if(Date.now()-this.lastSync < this.interval) return;
+    this.lastSync = Date.now();
+    this.push();
+    this.pull();
+    UI.renderRight();
+  }
+};
+
+// ===== AI SYSTEM =====
+const AI = {
+  names:['Zara the Bold','Iron Duke','Storm Rider','Night Hawk','Crystal Sage','Ash Warden','Red Tide','Frost Baron','Ember Shield','Gold Fang','Dark Spire','Wind Walker','Blood Moon','Sun Forge','Void Hunter'],
+  avatars:['🧙','⚔️','🛡️','🏹','💀','👑','🔱','⚡','🌙','☀️','🔥','❄️','🌊','🪄','🦅'],
+  init() {
+    for(let i=0; i<15; i++) {
+      const id = 'ai_'+uid();
+      GLOBAL_SERVER_DB.players[id] = {
+        id, isAI: true,
+        username: this.names[i%this.names.length]+(i>14?'_'+i:''),
+        avatar: this.avatars[i%this.avatars.length],
+        level: randInt(2,20),
+        trophies: randInt(50,2000),
+        resources: { gold:randInt(1000,8000), wood:randInt(500,4000), stone:randInt(400,3000), food:randInt(300,2000), gems:randInt(5,80) },
+        allianceId: Math.random()<0.5 ? randChoice(Object.keys(GLOBAL_SERVER_DB.alliances)) : null,
+        buildings: randInt(5,25),
+        wins: randInt(5,200),
+        attacks: randInt(10,300),
+        lastActive: Date.now() - randInt(0, 3600000),
+        army: { swordsman:randInt(5,30), archer:randInt(3,20), knight:randInt(0,10), dragon:randInt(0,3) }
+      };
+    }
+    // Add AIs to alliances
+    Object.values(GLOBAL_SERVER_DB.players).forEach(p=>{
+      if(p.allianceId && GLOBAL_SERVER_DB.alliances[p.allianceId]) {
+        if(!GLOBAL_SERVER_DB.alliances[p.allianceId].members.includes(p.id))
+          GLOBAL_SERVER_DB.alliances[p.allianceId].members.push(p.id);
+      }
+    });
+  },
+  tick() {
+    if(Math.random()<0.05) this.aiAttack();
+    if(Math.random()<0.02) this.aiUpgrade();
+  },
+  aiAttack() {
+    const ais = Object.values(GLOBAL_SERVER_DB.players).filter(p=>p.isAI);
+    if(!ais.length) return;
+    const attacker = randChoice(ais);
+    const targets = Object.values(GLOBAL_SERVER_DB.players).filter(p=>p.id!==attacker.id);
+    if(!targets.length) return;
+    const target = randChoice(targets);
+    const win = Math.random() < 0.55;
+    if(win) {
+      attacker.trophies += randInt(5,15);
+      if(target.trophies>10) target.trophies -= randInt(3,12);
+      const loot = randInt(100,500);
+      attacker.resources.gold = Math.min(10000, (attacker.resources.gold||0)+loot);
+      if(target.id === STATE.player?.id) {
+        notify(`⚔️ ${attacker.username} raided your base! Lost ${loot} gold.`,'warn');
+        STATE.resources.gold = Math.max(0, STATE.resources.gold - loot);
+        UI.updateResources();
+      }
+    }
+    attacker.wins = (attacker.wins||0) + (win?1:0);
+    attacker.attacks = (attacker.attacks||0) + 1;
+  },
+  aiUpgrade() {
+    const ais = Object.values(GLOBAL_SERVER_DB.players).filter(p=>p.isAI);
+    if(!ais.length) return;
+    const ai = randChoice(ais);
+    ai.level = Math.min(30, (ai.level||1) + (Math.random()<0.1?1:0));
+  }
+};
+
+// ===== WORLD SYSTEM =====
+const World = {
+  tickRate: 1, // seconds per world minute
+  weatherTimer: 0,
+  weatherDuration: 300,
+  eventTimer: 0,
+  eventInterval: 600,
+  events: [],
+  
+  init() {
+    this.generateEvents();
+  },
+  
+  tick(dt) {
+    this.weatherTimer += dt;
+    this.eventTimer += dt;
+    
+    // Advance world time
+    STATE.minute += dt * 0.5;
+    if(STATE.minute >= 60) { STATE.minute -= 60; STATE.hour++; }
+    if(STATE.hour >= 24) {
+      STATE.hour = 0;
+      STATE.day++;
+      GLOBAL_SERVER_DB.world.day = STATE.day;
+      this.onNewDay();
+    }
+    
+    if(this.weatherTimer > this.weatherDuration) {
+      this.weatherTimer = 0;
+      this.changeWeather();
+    }
+    if(this.eventTimer > this.eventInterval) {
+      this.eventTimer = 0;
+      this.triggerEvent();
+    }
+    
+    GLOBAL_SERVER_DB.world.hour = Math.floor(STATE.hour);
+    GLOBAL_SERVER_DB.world.minute = Math.floor(STATE.minute);
+    
+    // Season update
+    const seasonIdx = Math.floor(STATE.day/30) % 4;
+    STATE.season = SEASONS[seasonIdx];
+    GLOBAL_SERVER_DB.world.season = STATE.season;
+    
+    this.updateWeatherOverlay();
+    this.updateSeasonBadge();
+    this.updateTimedisplay();
+  },
+  
+  onNewDay() {
+    // Daily login reward
+    STATE.resources.gems += 2;
+    STATE.loginStreak++;
+    notify(`🌅 New Day ${STATE.day}! +2 Gems daily reward.`,'good');
+    generateDailyQuests();
+  },
+  
+  changeWeather() {
+    const season = STATE.season;
+    const weights = {
+      spring: ['clear','clear','rain','rain','fog'],
+      summer: ['clear','clear','clear','heatwave','storm'],
+      autumn: ['clear','rain','rain','fog','fog'],
+      winter: ['clear','snow','snow','snow','fog']
+    };
+    STATE.weather = randChoice(weights[season]||['clear']);
+    GLOBAL_SERVER_DB.world.weather = STATE.weather;
+    this.applyWeatherEffects();
+    UI.renderRight();
+  },
+  
+  applyWeatherEffects() {
+    const ef = STATE.worldBonus;
+    Object.keys(ef).forEach(k=>delete ef[k]);
+    switch(STATE.weather) {
+      case 'rain':   ef.foodProd=1.3; ef.combat=-0.1; break;
+      case 'storm':  ef.combat=-0.2; ef.stoneProd=0.8; break;
+      case 'heatwave': ef.goldProd=1.2; ef.foodProd=0.7; break;
+      case 'snow':   ef.combat=-0.15; ef.woodProd=0.8; break;
+      case 'fog':    ef.defense=1.2; break;
+    }
+  },
+  
+  triggerEvent() {
+    const pool = [
+      { name:'Resource Surge', type:'boost', desc:'All production +50% for 5 min', duration:300, effect:()=>{ STATE.worldBonus.allProd=1.5; } },
+      { name:'Barbarian Invasion', type:'danger', desc:'AI raiders are more aggressive!', duration:180, effect:()=>{ AI.aiAttack(); AI.aiAttack(); } },
+      { name:'Merchant Caravan', type:'boost', desc:'Receive bonus resources!', duration:60, effect:()=>{ STATE.resources.gold=Math.min(STATE.maxResources.gold,STATE.resources.gold+500); UI.updateResources(); notify('🐪 Merchant caravan brings 500 gold!','good'); } },
+      { name:'Storm Season', type:'danger', desc:'Buildings take damage during storm.', duration:120, effect:()=>{} },
+      { name:'Golden Hour', type:'boost', desc:'Gold production tripled!', duration:240, effect:()=>{ STATE.worldBonus.goldProd=3; } },
+    ];
+    const ev = {...randChoice(pool), id:uid(), startTime:Date.now()};
+    ev.effect();
+    this.events.push(ev);
+    if(this.events.length>5) this.events.shift();
+    notify(`🌍 World Event: ${ev.name}`, ev.type==='boost'?'good':'warn');
+    UI.renderRight();
+  },
+  
+  generateEvents() {
+    // Pre-populate some events
+    this.events = [
+      { id:'ev1', name:'Alliance Tournament', type:'boost', desc:'Top alliance wins 1000 gems!', duration:86400 },
+      { id:'ev2', name:'Resource Festival', type:'boost', desc:'Double production for 1 hour.', duration:3600 },
+    ];
+  },
+  
+  updateWeatherOverlay() {
+    const overlay = document.getElementById('weather-overlay');
+    if(!overlay) return;
+    // Only update if weather changed
+    if(overlay._lastWeather === STATE.weather) return;
+    overlay._lastWeather = STATE.weather;
+    overlay.innerHTML = '';
+    if(STATE.weather==='rain') {
+      for(let i=0;i<40;i++){
+        const d=document.createElement('div');
+        d.className='rain-drop';
+        d.style.cssText=`left:${Math.random()*100}%;height:${randInt(10,25)}px;animation-duration:${(0.3+Math.random()*0.4).toFixed(2)}s;animation-delay:${Math.random()}s;top:-20px;`;
+        overlay.appendChild(d);
+      }
+    } else if(STATE.weather==='snow') {
+      for(let i=0;i<25;i++){
+        const d=document.createElement('div');
+        d.className='snow-flake';
+        d.textContent='❄';
+        d.style.cssText=`left:${Math.random()*100}%;font-size:${randInt(8,14)}px;animation-duration:${(2+Math.random()*3).toFixed(1)}s;animation-delay:${Math.random()*3}s;top:-20px;`;
+        overlay.appendChild(d);
+      }
+    }
+  },
+  
+  updateSeasonBadge() {
+    const badge = document.getElementById('season-badge');
+    if(badge) {
+      badge.className = 'season-badge '+STATE.season;
+      const icons = {spring:'🌸 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn',winter:'❄️ Winter'};
+      badge.textContent = icons[STATE.season]||STATE.season;
+    }
+  },
+  
+  updateTimedisplay() {
+    const td = document.getElementById('time-display');
+    if(td) {
+      const h=String(Math.floor(STATE.hour)).padStart(2,'0');
+      const m=String(Math.floor(STATE.minute)).padStart(2,'0');
+      td.textContent=`${h}:${m}`;
+    }
+    const gc = document.getElementById('game-clock');
+    if(gc) gc.textContent = `Day ${STATE.day} · ${STATE.weather.toUpperCase()}`;
+    const wst = document.getElementById('world-status-text');
+    if(wst) wst.textContent=`${STATE.weather} · ${STATE.season}`;
+  }
+};
+
+// ===== PRODUCTION SYSTEM =====
+function getProductionMult() {
+  const wb = STATE.worldBonus;
+  let mult = wb.allProd || 1;
+  const rb = STATE.researchBonuses;
+  if(rb.prod_bonus) mult *= (1+rb.prod_bonus);
+  return mult;
+}
+
+function tickProduction(dt) {
+  const rates = { gold:0, wood:0, stone:0, food:0, gems:0 };
+  STATE.buildings.forEach(b=>{
+    if(b.upgrading) return;
+    const def = BUILDING_DEFS[b.type];
+    if(!def.prod) return;
+    const mult = getProductionMult();
+    const wm = {
+      gold: STATE.worldBonus.goldProd || 1,
+      wood: STATE.worldBonus.woodProd || 1,
+      stone: STATE.worldBonus.stoneProd || 1,
+      food: STATE.worldBonus.foodProd || 1,
+    };
+    Object.entries(def.prod).forEach(([r,v])=>{
+      rates[r] = (rates[r]||0) + v * b.level * mult * (wm[r]||1);
+    });
+  });
+  STATE.productionRates = rates;
+  Object.entries(rates).forEach(([r,v])=>{
+    if(v>0) {
+      STATE.resources[r] = Math.min(STATE.maxResources[r]||9999, (STATE.resources[r]||0)+v*dt);
+      STATE.totalResources += v*dt;
+    }
+  });
+}
+
+// ===== UPGRADE TIMERS =====
+function tickUpgrades(dt) {
+  STATE.buildings.forEach(b=>{
+    if(!b.upgrading) return;
+    b.upgradeRemaining -= dt;
+    if(b.upgradeRemaining<=0) {
+      b.upgrading=false; b.upgradeRemaining=0;
+      b.level++;
+      gainXP(50*b.level);
+      notify(`✅ ${BUILDING_DEFS[b.type].name} upgraded to Lv.${b.level}!`,'good');
+      UI.renderBuildings();
+    }
+  });
+}
+
+// ===== ECONOMY =====
+function gainXP(amount) {
+  STATE.xp += amount;
+  const needed = STATE.level*100;
+  if(STATE.xp >= needed) {
+    STATE.xp -= needed;
+    STATE.level++;
+    STATE.resources.gems += 5;
+    notify(`🎉 Level Up! Now Lv.${STATE.level}! +5 Gems!`,'good');
+    screenShake();
+  }
+  UI.updatePlayerInfo();
+}
+
+function gainTrophies(amount) {
+  STATE.trophies = Math.max(0, STATE.trophies + amount);
+  document.getElementById('trophy-val').textContent = STATE.trophies;
+}
+
+// ===== QUESTS =====
+const QUEST_POOL = [
+  { id:'q_gold', name:'Gold Rush', desc:'Collect 1000 gold', goal:'gold', target:1000, reward:{gold:200,xp:50} },
+  { id:'q_build', name:'Builder', desc:'Upgrade any building', goal:'build', target:1, reward:{gems:5,xp:30} },
+  { id:'q_attack', name:'Raider', desc:'Win an attack', goal:'attack', target:1, reward:{gold:300,trophies:20,xp:40} },
+  { id:'q_troops', name:'Army Builder', desc:'Train 10 troops', goal:'troops', target:10, reward:{food:200,xp:25} },
+  { id:'q_resource', name:'Collector', desc:'Collect resources', goal:'collect', target:500, reward:{gold:150,xp:20} },
+];
+
+function generateDailyQuests() {
+  STATE.quests = QUEST_POOL.slice(0,3).map(q=>({...q, progress:0, done:false}));
+}
+
+function updateQuest(type, amount=1) {
+  STATE.quests.forEach(q=>{
+    if(q.done) return;
+    if(q.goal===type) {
+      q.progress+=amount;
+      if(q.progress>=q.target) {
+        q.done=true;
+        const r=q.reward;
+        if(r.gold) STATE.resources.gold+=r.gold;
+        if(r.gems) STATE.resources.gems+=r.gems;
+        if(r.food) STATE.resources.food+=r.food;
+        if(r.trophies) gainTrophies(r.trophies);
+        if(r.xp) gainXP(r.xp);
+        notify(`✅ Quest "${q.name}" complete! Rewards claimed.`,'good');
+        UI.updateResources();
+      }
+    }
+  });
+}
+
+// ===== BUILDING PLACEMENT =====
+function placeBuilding(type, gx, gy) {
+  const def = BUILDING_DEFS[type];
+  if(!def) return false;
+  const cost = {...def.baseCost};
+  if(!canAfford(cost)) { notify('Not enough resources!','warn'); return false; }
+  if(!isValidPlacement(gx, gy, def.size)) { notify('Cannot place here!','warn'); return false; }
+  spend(cost);
+  const b = {
+    id: uid(), type, gx, gy,
+    level: 1, hp: def.baseHP, maxHP: def.baseHP,
+    upgrading: false, upgradeRemaining: 0,
+    placed: Date.now()
+  };
+  STATE.buildings.push(b);
+  // Mark grid
+  for(let dy=0;dy<def.size;dy++) for(let dx=0;dx<def.size;dx++) {
+    if(gx+dx<GRID_SIZE && gy+dy<GRID_SIZE) STATE.grid[gy+dy][gx+dx]=b.id;
+  }
+  STATE.totalBuilt++;
+  gainXP(20);
+  updateQuest('build');
+  UI.renderBuildings();
+  UI.updateResources();
+  floatResource(gx*CELL_SIZE, gy*CELL_SIZE, '-'+fmtCost(cost), '#e03a3a');
+  notify(`🏗️ ${def.name} placed!`);
+  return true;
+}
+
+function fmtCost(cost) {
+  return Object.entries(cost).map(([r,v])=>v+' '+r).join(', ');
+}
+
+function isValidPlacement(gx, gy, size) {
+  if(gx<0||gy<0||gx+size>GRID_SIZE||gy+size>GRID_SIZE) return false;
+  for(let dy=0;dy<size;dy++) for(let dx=0;dx<size;dx++) {
+    if(STATE.grid[gy+dy]?.[gx+dx]) return false;
+  }
+  return true;
+}
+
+// ===== UPGRADE =====
+const upgradeSelected = () => {
+  if(!STATE.selectedBuilding) return;
+  const b = STATE.selectedBuilding;
+  const def = BUILDING_DEFS[b.type];
+  if(b.level>=def.maxLevel) { notify('Max level reached!','warn'); return; }
+  if(b.upgrading) { notify('Already upgrading!','warn'); return; }
+  const cost = def.upgradeCost(b.level);
+  if(!canAfford(cost)) { notify('Not enough resources!','warn'); return; }
+  spend(cost);
+  b.upgrading = true;
+  b.upgradeRemaining = def.upgradeTime(b.level);
+  gainXP(10);
+  notify(`⬆️ Upgrading ${def.name}... ${fmtTime(b.upgradeRemaining)}`);
+  UI.updateResources();
+  UI.renderBuildings();
+  UI.closeBuildInfo();
+};
+
+const sellSelected = () => {
+  if(!STATE.selectedBuilding) return;
+  const b = STATE.selectedBuilding;
+  const def = BUILDING_DEFS[b.type];
+  if(b.type==='townhall') { notify('Cannot sell Town Hall!','warn'); return; }
+  const refund = Math.floor(def.baseCost.gold*0.5*b.level);
+  STATE.resources.gold += refund;
+  // Clear grid
+  for(let dy=0;dy<def.size;dy++) for(let dx=0;dx<def.size;dx++) {
+    if(b.gx+dx<GRID_SIZE && b.gy+dy<GRID_SIZE) STATE.grid[b.gy+dy][b.gx+dx]=0;
+  }
+  STATE.buildings = STATE.buildings.filter(x=>x.id!==b.id);
+  STATE.selectedBuilding = null;
+  UI.closeBuildInfo();
+  UI.renderBuildings();
+  UI.updateResources();
+  notify(`💰 Sold for ${refund} gold`,'good');
+};
+
+// ===== COLLECT =====
+const collectAllResources = () => {
+  let total = 0;
+  Object.values(STATE.productionRates).forEach(v=>total+=v);
+  if(total<1) { notify('Nothing to collect yet.','info'); return; }
+  // bonus on manual collect
+  STATE.resources.gold = Math.min(STATE.maxResources.gold, STATE.resources.gold+50);
+  notify('💰 Resources collecting automatically!','info');
+  updateQuest('collect', 50);
+};
+
+// ===== TROOP TRAINING =====
+const trainTroop = (type) => {
+  const def = TROOP_DEFS[type];
+  if(!def) return;
+  if(!canAfford(def.cost)) { notify('Not enough resources!','warn'); return; }
+  spend(def.cost);
+  STATE.army[type] = (STATE.army[type]||0) + 1;
+  gainXP(5);
+  updateQuest('troops');
+  UI.updateResources();
+  UI.renderLeft();
+  floatResource(200, 200, '+1 '+def.name, '#3ae06a');
+  notify(`🎖️ ${def.name} trained!`,'good');
+};
+
+// ===== COMBAT SYSTEM =====
+const Combat = {
+  active: false,
+  canvas: null, ctx: null,
+  attackerUnits: [], defenderUnits: [],
+  defenderBuildings: [],
+  projectiles: [],
+  tick: 0, wave: 1, maxWaves: 3,
+  log: [],
+  result: null,
+  enemy: null,
+  
+  start(enemy) {
+    this.enemy = enemy;
+    this.active = true;
+    this.tick = 0; this.wave = 1;
+    this.log = [];
+    this.result = null;
+    document.getElementById('combat-overlay').classList.add('open');
+    this.canvas = document.getElementById('combat-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.canvas.width = 580; this.canvas.height = 380;
+    this.initBattle();
+    this.loop();
+  },
+  
+  initBattle() {
+    this.defenderBuildings = [
+      {x:420,y:60,icon:'🏰',hp:200,maxHP:200,size:50,dead:false},
+      {x:350,y:120,icon:'🗼',hp:150,maxHP:150,size:36,attack:20,range:120,dead:false},
+      {x:460,y:140,icon:'💣',hp:100,maxHP:100,size:36,attack:40,range:100,dead:false},
+      {x:400,y:200,icon:'🧱',hp:300,maxHP:300,size:30,dead:false},
+      {x:480,y:200,icon:'🧱',hp:300,maxHP:300,size:30,dead:false},
+      {x:380,y:260,icon:'🏦',hp:180,maxHP:180,size:40,dead:false},
+    ];
+    this.attackerUnits = [];
+    const armyTypes = Object.entries(STATE.army).filter(([,v])=>v>0);
+    let unitIdx = 0;
+    armyTypes.forEach(([type,count])=>{
+      const def = TROOP_DEFS[type];
+      if(!def) return;
+      const n = Math.min(count, 8);
+      for(let i=0;i<n;i++) {
+        const rb = STATE.researchBonuses;
+        this.attackerUnits.push({
+          type, icon:def.icon,
+          x: 30 + (unitIdx%4)*25,
+          y: 60 + Math.floor(unitIdx/4)*35 + randInt(-10,10),
+          hp: def.hp*(1+(rb.hp_bonus||0)),
+          maxHP: def.hp*(1+(rb.hp_bonus||0)),
+          dmg: def.dmg*(1+(rb.dmg_bonus||0)),
+          speed: def.speed*(1+(rb.speed_bonus||0)),
+          range: def.range*30,
+          dead: false,
+          target: null,
+          attackCd: 0
+        });
+        unitIdx++;
+      }
+    });
+    // Clamp to 12 attackers
+    this.attackerUnits = this.attackerUnits.slice(0,12);
+    this.projectiles = [];
+    this.logMsg('⚔️ Battle begins!');
+    document.getElementById('wave-indicator').textContent = `Wave ${this.wave}/${this.maxWaves}`;
+  },
+  
+  logMsg(msg) {
+    this.log.push(msg);
+    const el = document.getElementById('battle-log');
+    if(el) { el.innerHTML = this.log.slice(-8).join('<br>'); el.scrollTop=9999; }
+  },
+  
+  loop() {
+    if(!this.active) return;
+    const now = Date.now();
+    const step = () => {
+      if(!this.active) return;
+      this.update();
+      this.render();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+  
+  update() {
+    this.tick++;
+    const alive = this.attackerUnits.filter(u=>!u.dead);
+    const deadBuildings = this.defenderBuildings.filter(b=>!b.dead);
+    
+    if(alive.length===0) {
+      this.endBattle(false); return;
+    }
+    if(deadBuildings.length===0) {
+      if(this.wave < this.maxWaves) { this.wave++; this.newWave(); }
+      else { this.endBattle(true); return; }
+    }
+    
+    // Attacker AI
+    alive.forEach(u=>{
+      u.attackCd = Math.max(0, u.attackCd-1);
+      // Find target
+      const targets = this.defenderBuildings.filter(b=>!b.dead);
+      if(!targets.length) return;
+      let closest = targets[0], minDist = 9999;
+      targets.forEach(t=>{
+        const d = Math.hypot(t.x-u.x, t.y-u.y);
+        if(d<minDist) { minDist=d; closest=t; }
+      });
+      u.target = closest;
+      if(minDist > u.range+20) {
+        // Move toward target
+        const dx = closest.x-u.x, dy = closest.y-u.y;
+        const dist = Math.hypot(dx,dy);
+        u.x += (dx/dist)*u.speed*0.8;
+        u.y += (dy/dist)*u.speed*0.8;
+      } else if(u.attackCd===0) {
+        u.attackCd = 30;
+        closest.hp -= u.dmg;
+        if(closest.hp<=0) {
+          closest.dead=true;
+          this.logMsg(`💥 ${closest.icon} destroyed by ${u.icon}`);
+          this.spawnExplosion(closest.x, closest.y);
+          gainXP(10);
+        }
+        // Projectile
+        this.projectiles.push({x:u.x,y:u.y,tx:closest.x,ty:closest.y,life:1,icon:'•',color:'#f0c84a'});
+      }
+    });
+    
+    // Defense attacks
+    this.defenderBuildings.forEach(def=>{
+      if(def.dead||!def.attack) return;
+      if(this.tick%40!==0) return;
+      const target = randChoice(alive.filter(u=>!u.dead));
+      if(!target) return;
+      const dist = Math.hypot(def.x-target.x, def.y-target.y);
+      if(dist<def.range) {
+        const dmg = def.attack*(1+(STATE.researchBonuses.def_bonus||0)*-1);
+        target.hp -= dmg;
+        if(target.hp<=0) { target.dead=true; this.logMsg(`☠️ ${target.icon} fell!`); }
+        this.projectiles.push({x:def.x,y:def.y,tx:target.x,ty:target.y,life:1,icon:'›',color:'#e03a3a'});
+      }
+    });
+    
+    // Update projectiles
+    this.projectiles = this.projectiles.filter(p=>p.life>0);
+    this.projectiles.forEach(p=>{ p.x=lerp(p.x,p.tx,0.2); p.y=lerp(p.y,p.ty,0.2); p.life-=0.1; });
+    
+    // Explosions
+    if(this._explosions) this._explosions=this._explosions.filter(e=>{ e.life-=0.05; return e.life>0; });
+  },
+  
+  spawnExplosion(x,y) {
+    if(!this._explosions) this._explosions=[];
+    this._explosions.push({x,y,life:1});
+    screenShake();
+  },
+  
+  newWave() {
+    this.defenderBuildings.forEach(b=>{ if(b.dead) { b.dead=false; b.hp=b.maxHP*0.7; } });
+    this.logMsg(`🌊 Wave ${this.wave} begins!`);
+    document.getElementById('wave-indicator').textContent=`Wave ${this.wave}/${this.maxWaves}`;
+  },
+  
+  render() {
+    const ctx = this.ctx;
+    const W=580, H=380;
+    ctx.clearRect(0,0,W,H);
+    
+    // Ground
+    ctx.fillStyle='#0d1a0d';
+    ctx.fillRect(0,0,W,H);
+    // Grid
+    ctx.strokeStyle='rgba(58,224,58,0.05)';
+    ctx.lineWidth=1;
+    for(let x=0;x<W;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    
+    // Midline
+    ctx.strokeStyle='rgba(224,58,58,0.2)';
+    ctx.lineWidth=1;
+    ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // Defender zone label
+    ctx.fillStyle='rgba(224,58,58,0.2)';
+    ctx.fillRect(W/2,0,W/2,H);
+    
+    // Buildings
+    this.defenderBuildings.forEach(b=>{
+      if(b.dead) {
+        ctx.font='20px serif'; ctx.globalAlpha=0.3;
+        ctx.fillText('💨',b.x-10,b.y+8);
+        ctx.globalAlpha=1;
+        return;
+      }
+      ctx.font=`${b.size||36}px serif`;
+      ctx.fillText(b.icon, b.x-b.size/2, b.y+b.size/3);
+      // HP bar
+      const bw=40, bh=4;
+      ctx.fillStyle='rgba(0,0,0,0.5)';
+      ctx.fillRect(b.x-bw/2, b.y-b.size/2-8, bw, bh);
+      ctx.fillStyle=`hsl(${(b.hp/b.maxHP)*120},80%,50%)`;
+      ctx.fillRect(b.x-bw/2, b.y-b.size/2-8, bw*(b.hp/b.maxHP), bh);
+    });
+    
+    // Attacker units
+    this.attackerUnits.forEach(u=>{
+      if(u.dead) return;
+      ctx.font='18px serif';
+      ctx.fillText(u.icon, u.x-9, u.y+9);
+      // HP bar
+      ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(u.x-15,u.y-14,30,3);
+      ctx.fillStyle=`hsl(${(u.hp/u.maxHP)*120},80%,55%)`;
+      ctx.fillRect(u.x-15,u.y-14,30*(u.hp/u.maxHP),3);
+    });
+    
+    // Projectiles
+    this.projectiles.forEach(p=>{
+      ctx.fillStyle=p.color; ctx.globalAlpha=p.life;
+      ctx.font='12px monospace'; ctx.fillText(p.icon,p.x,p.y);
+      ctx.globalAlpha=1;
+    });
+    
+    // Explosions
+    if(this._explosions) this._explosions.forEach(e=>{
+      ctx.font=`${Math.floor(24*(2-e.life))}px serif`;
+      ctx.globalAlpha=e.life;
+      ctx.fillText('💥',e.x-12,e.y+12);
+      ctx.globalAlpha=1;
+    });
+    
+    // Stats
+    const alive = this.attackerUnits.filter(u=>!u.dead).length;
+    const destr = this.defenderBuildings.filter(b=>b.dead).length;
+    ctx.fillStyle='rgba(200,169,74,0.8)'; ctx.font='12px "Share Tech Mono"';
+    ctx.fillText(`⚔️ ${alive}/${this.attackerUnits.length} alive`,8,H-12);
+    ctx.fillStyle='rgba(224,58,58,0.8)';
+    ctx.fillText(`🏚️ ${destr}/${this.defenderBuildings.length} destroyed`, W-160, H-12);
+  },
+  
+  endBattle(victory) {
+    this.active = false;
+    STATE.totalAttacks++;
+    const destr = this.defenderBuildings.filter(b=>b.dead).length;
+    const pct = destr/this.defenderBuildings.length;
+    let loot = 0;
+    
+    if(victory || pct > 0.3) {
+      const base = this.enemy ? (this.enemy.resources?.gold||500) : 500;
+      const lootMult = 1+(STATE.researchBonuses.loot_bonus||0);
+      loot = Math.floor(base * Math.min(1, pct) * 0.3 * lootMult);
+      STATE.resources.gold = Math.min(STATE.maxResources.gold, STATE.resources.gold+loot);
+      STATE.resources.food = Math.min(STATE.maxResources.food, STATE.resources.food+Math.floor(loot*0.2));
+    }
+    
+    if(victory) {
+      STATE.totalWins++;
+      gainTrophies(randInt(8,18));
+      gainXP(100);
+      updateQuest('attack');
+      notify(`🏆 VICTORY! Looted ${loot} gold! +${randInt(8,18)} trophies!`,'good');
+    } else {
+      gainTrophies(-randInt(3,10));
+      notify(`💀 Defeat! Lost trophies.`,'warn');
+    }
+    
+    STATE.attackHistory.unshift({
+      time: Date.now(),
+      enemy: this.enemy?.username||'Unknown',
+      result: victory?'win':'loss',
+      loot, pct: Math.floor(pct*100)
+    });
+    if(STATE.attackHistory.length>20) STATE.attackHistory.pop();
+    
+    // Remove some army
+    Object.keys(STATE.army).forEach(t=>{
+      if(STATE.army[t]>0) STATE.army[t]=Math.max(0, STATE.army[t]-randInt(0,2));
+    });
+    
+    UI.updateResources();
+    
+    setTimeout(()=>{
+      document.getElementById('combat-overlay').classList.remove('open');
+      UI.openModal('battleReport', {victory,loot,pct:Math.floor(pct*100),enemy:this.enemy?.username||'Enemy Base'});
+      UI.renderRight();
+    }, 1500);
+  },
+  
+  skipBattle() {
+    const victory = Math.random()<0.5+(STATE.trophies>500?0.1:0);
+    this.endBattle(victory);
+  }
+};
+
+// ===== ATTACK =====
+const startAttack = () => {
+  const enemies = Object.values(GLOBAL_SERVER_DB.players)
+    .filter(p=>p.id!==STATE.player?.id)
+    .sort(()=>Math.random()-0.5)
+    .slice(0,5);
+  
+  UI.openModal('attackSelect', { enemies });
+};
+
+// ===== SHOP =====
+const openShop = () => {
+  UI.openModal('shop');
+};
+
+// ===== CONFIRM RESET =====
+const confirmReset = () => {
+  UI.openModal('confirm', {
+    title: '⚠️ Reset Game',
+    message: 'This will permanently delete all progress. Are you sure?',
+    onConfirm: () => { localStorage.clear(); location.reload(); }
+  });
+};
+
+// ===== RESEARCH =====
+const doResearch = (id) => {
+  const rd = RESEARCH_DEFS.find(r=>r.id===id);
+  if(!rd) return;
+  if(STATE.research[id]) { notify('Already researched!','info'); return; }
+  if(rd.req && !STATE.research[rd.req]) { notify('Prerequisite not met!','warn'); return; }
+  const hasLab = STATE.buildings.some(b=>b.type==='lab');
+  if(!hasLab) { notify('Research Lab required!','warn'); return; }
+  if(!canAfford(rd.cost)) { notify('Not enough resources!','warn'); return; }
+  spend(rd.cost);
+  STATE.research[id] = true;
+  STATE.researchBonuses[rd.effect] = (STATE.researchBonuses[rd.effect]||0)+rd.val;
+  gainXP(80);
+  UI.updateResources();
+  UI.renderLeft();
+  notify(`🔬 ${rd.name} researched! Effect active.`,'good');
+};
+
+// ===== ALLIANCE =====
+const joinAlliance = (id) => {
+  if(!GLOBAL_SERVER_DB.alliances[id]) return;
+  if(STATE.allianceId) { notify('Leave current alliance first!','warn'); return; }
+  STATE.allianceId = id;
+  const al = GLOBAL_SERVER_DB.alliances[id];
+  if(!al.members.includes(STATE.player.id)) al.members.push(STATE.player.id);
+  notify(`🛡️ Joined ${al.name}!`,'good');
+  UI.renderRight();
+  UI.closeModal();
+};
+
+const leaveAlliance = () => {
+  if(!STATE.allianceId) return;
+  const al = GLOBAL_SERVER_DB.alliances[STATE.allianceId];
+  if(al) al.members = al.members.filter(m=>m!==STATE.player?.id);
+  STATE.allianceId = null;
+  notify('Left alliance.','info');
+  UI.renderRight();
+};
+
+// ===== UI SYSTEM =====
+const UI = {
+  leftTab: 'build',
+  rightTab: 'world',
+  
+  init() {
+    this.renderGrid();
+    this.renderBuildings();
+    this.renderLeft();
+    this.renderRight();
+    this.updateResources();
+    this.updatePlayerInfo();
+  },
+  
+  renderGrid() {
+    const gc = document.getElementById('grid-container');
+    gc.innerHTML='';
+    for(let y=0;y<GRID_SIZE;y++) {
+      const row = document.createElement('div');
+      row.className='grid-row';
+      for(let x=0;x<GRID_SIZE;x++) {
+        const cell = document.createElement('div');
+        cell.className='grid-cell';
+        cell.dataset.gx=x; cell.dataset.gy=y;
+        cell.addEventListener('click',()=>this.onCellClick(x,y));
+        cell.addEventListener('mouseover',()=>this.onCellHover(x,y));
+        row.appendChild(cell);
+      }
+      gc.appendChild(row);
+    }
+    // Scale to fit
+    const scale = Math.min(
+      (window.innerWidth-470)/(GRID_SIZE*CELL_SIZE),
+      (window.innerHeight-110)/(GRID_SIZE*CELL_SIZE)
+    );
+    gc.style.transform=`translate(-50%,-50%) scale(${Math.min(scale,1)})`;
+  },
+  
+  onCellClick(gx,gy) {
+    if(STATE.placingBuilding) {
+      placeBuilding(STATE.placingBuilding, gx, gy);
+      STATE.placingBuilding=null;
+      this.clearGridHighlights();
+      this.renderLeft();
+    } else {
+      // Select building at cell
+      const bid = STATE.grid[gy]?.[gx];
+      if(bid) {
+        const b = STATE.buildings.find(b=>b.id===bid);
+        if(b) this.selectBuilding(b);
+      } else {
+        this.deselectBuilding();
+      }
+    }
+  },
+  
+  onCellHover(gx,gy) {
+    if(!STATE.placingBuilding) return;
+    const def = BUILDING_DEFS[STATE.placingBuilding];
+    if(!def) return;
+    this.clearGridHighlights();
+    const valid = isValidPlacement(gx,gy,def.size);
+    for(let dy=0;dy<def.size;dy++) for(let dx=0;dx<def.size;dx++) {
+      const cell = document.querySelector(`[data-gx="${gx+dx}"][data-gy="${gy+dy}"]`);
+      if(cell) cell.classList.add(valid?'valid-place':'invalid-place');
+    }
+  },
+  
+  clearGridHighlights() {
+    document.querySelectorAll('.grid-cell').forEach(c=>{
+      c.classList.remove('valid-place','invalid-place');
+    });
+  },
+  
+  selectBuilding(b) {
+    STATE.selectedBuilding = b;
+    const def = BUILDING_DEFS[b.type];
+    const bi = document.getElementById('build-info');
+    document.getElementById('bi-icon').textContent = def.icon;
+    document.getElementById('bi-name').textContent = def.name;
+    const upgCost = b.level<def.maxLevel ? fmtCost(def.upgradeCost(b.level)) : 'MAX';
+    const prodStr = def.prod && Object.keys(def.prod).length > 0
+      ? ' | Prod: '+Object.entries(def.prod).map(([r,v])=>v*b.level+'/s '+r).join(', ')
+      : '';
+    document.getElementById('bi-stats').textContent =
+      `Lv.${b.level}/${def.maxLevel} | HP: ${Math.floor(b.hp)}/${b.maxHP}${prodStr} | Upgrade: ${upgCost} (${b.upgrading?fmtTime(b.upgradeRemaining):'ready'})`;
+    bi.classList.add('open');
+    document.querySelectorAll('.building').forEach(el=>el.classList.remove('selected'));
+    const bel = document.querySelector(`[data-bid="${b.id}"]`);
+    if(bel) bel.classList.add('selected');
+  },
+  
+  deselectBuilding() {
+    STATE.selectedBuilding=null;
+    document.getElementById('build-info').classList.remove('open');
+    document.querySelectorAll('.building').forEach(el=>el.classList.remove('selected'));
+  },
+  
+  closeBuildInfo() { this.deselectBuilding(); },
+  
+  renderBuildings() {
+    // Remove old building elements
+    document.querySelectorAll('.building').forEach(el=>el.remove());
+    const gc = document.getElementById('grid-container');
+    
+    STATE.buildings.forEach(b=>{
+      const def = BUILDING_DEFS[b.type];
+      if(!def) return;
+      const el = document.createElement('div');
+      el.className='building'+(b.upgrading?' upgrading':'');
+      el.dataset.bid = b.id;
+      el.style.cssText = `
+        left:${b.gx*CELL_SIZE}px; top:${b.gy*CELL_SIZE}px;
+        width:${def.size*CELL_SIZE}px; height:${def.size*CELL_SIZE}px;
+        background:rgba(13,21,32,0.6); border:1px solid rgba(200,169,74,0.2); border-radius:4px;
+      `;
+      
+      const sprite = document.createElement('div');
+      sprite.className='bld-sprite';
+      sprite.textContent=def.icon;
+      sprite.style.fontSize = def.size>1?'32px':'22px';
+      el.appendChild(sprite);
+      
+      const lv = document.createElement('div');
+      lv.className='bld-level'; lv.textContent=b.level;
+      el.appendChild(lv);
+      
+      const hpBar = document.createElement('div');
+      hpBar.className='bld-hp-bar';
+      const hpFill = document.createElement('div');
+      hpFill.className='bld-hp-fill';
+      hpFill.style.width=(b.hp/b.maxHP*100)+'%';
+      hpBar.appendChild(hpFill);
+      el.appendChild(hpBar);
+      
+      if(b.upgrading) {
+        const pg = document.createElement('div');
+        pg.className='progress-bar-container';
+        const pf = document.createElement('div');
+        pf.className='progress-bar-fill';
+        const def2 = BUILDING_DEFS[b.type];
+        const totalTime = def2.upgradeTime(b.level-1)||1;
+        const elapsed = totalTime - b.upgradeRemaining;
+        pf.style.width=(elapsed/totalTime*100)+'%';
+        pg.appendChild(pf);
+        el.appendChild(pg);
+        const pt = document.createElement('div');
+        pt.className='progress-timer';
+        pt.textContent=fmtTime(b.upgradeRemaining);
+        el.appendChild(pt);
+      }
+      
+      el.addEventListener('click',(e)=>{
+        e.stopPropagation();
+        this.selectBuilding(b);
+      });
+      
+      gc.appendChild(el);
+    });
+    
+    // Update selected
+    if(STATE.selectedBuilding) {
+      const el = document.querySelector(`[data-bid="${STATE.selectedBuilding.id}"]`);
+      if(el) el.classList.add('selected');
+    }
+  },
+  
+  updateResources() {
+    ['gold','wood','stone','food','gems'].forEach(r=>{
+      const el=document.getElementById('res-'+r);
+      if(el) el.textContent=fmt(STATE.resources[r]);
+    });
+  },
+  
+  updatePlayerInfo() {
+    const el=document.getElementById('player-name-display');
+    if(el && STATE.player) el.textContent=STATE.player.username;
+    const lv=document.getElementById('player-level-display');
+    if(lv) lv.textContent=`Lv.${STATE.level} · ${STATE.xp}/${STATE.level*100} XP`;
+    const xpFill=document.getElementById('xp-bar-fill');
+    if(xpFill) xpFill.style.width=(STATE.xp/(STATE.level*100)*100)+'%';
+    const tv=document.getElementById('trophy-val');
+    if(tv) tv.textContent=STATE.trophies;
+    const av=document.getElementById('player-avatar');
+    if(av && STATE.player) av.textContent=STATE.player.avatar||'⚔';
+    const ov=document.getElementById('online-val');
+    if(ov) ov.textContent=Object.keys(GLOBAL_SERVER_DB.players).length;
+  },
+  
+  switchLeftTab(tab) {
+    this.leftTab=tab;
+    ['build','troops','research','stats'].forEach(t=>{
+      const el=document.getElementById('ltab-'+t);
+      if(el) el.classList.toggle('active',t===tab);
+    });
+    this.renderLeft();
+  },
+  
+  switchRightTab(tab) {
+    this.rightTab=tab;
+    ['world','alliance','leaderboard','battle'].forEach(t=>{
+      const el=document.getElementById('rtab-'+t);
+      if(el) el.classList.toggle('active',t===tab);
+    });
+    this.renderRight();
+  },
+  
+  renderLeft() {
+    const body = document.getElementById('left-body');
+    if(!body) return;
+    body.innerHTML='';
+    
+    if(this.leftTab==='build') {
+      const cats = [...new Set(Object.values(BUILDING_DEFS).map(d=>d.category))];
+      cats.forEach(cat=>{
+        const title=document.createElement('div'); title.className='section-title'; title.textContent=cat;
+        body.appendChild(title);
+        Object.entries(BUILDING_DEFS).forEach(([type,def])=>{
+          if(def.category!==cat) return;
+          const card=document.createElement('div');
+          card.className='bld-card'+(STATE.placingBuilding===type?' placing':'');
+          const canA=canAfford(def.baseCost);
+          card.innerHTML=`
+            <div class="bld-card-icon">${def.icon}</div>
+            <div class="bld-card-info">
+              <div class="bld-card-name">${def.name}</div>
+              <div class="bld-card-cost" style="color:${canA?'var(--gold)':'var(--red)'}">${fmtCost(def.baseCost)}</div>
+              <div class="bld-card-desc">${def.desc}</div>
+            </div>`;
+          card.addEventListener('click',()=>{
+            if(STATE.placingBuilding===type) { STATE.placingBuilding=null; this.clearGridHighlights(); }
+            else { STATE.placingBuilding=type; notify(`Click grid to place ${def.name}`,'info'); }
+            this.renderLeft();
+          });
+          body.appendChild(card);
+        });
+      });
+      
+      // Quests section
+      if(STATE.quests.length) {
+        const qt=document.createElement('div'); qt.className='section-title'; qt.textContent='Daily Quests';
+        body.appendChild(qt);
+        STATE.quests.forEach(q=>{
+          const qc=document.createElement('div');
+          qc.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px;margin-bottom:5px;';
+          const pct=Math.min(100,q.progress/q.target*100);
+          qc.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-family:'Cinzel',serif;font-size:11px;color:${q.done?'var(--green)':'var(--text-bright)'}">${q.name}</span>
+            <span style="font-family:'Share Tech Mono';font-size:10px;color:var(--gold)">${q.progress}/${q.target}</span>
+          </div>
+          <div style="height:3px;background:rgba(0,0,0,0.4);border-radius:2px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${q.done?'var(--green)':'var(--gold)'};"></div>
+          </div>
+          <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">${q.desc}</div>`;
+          body.appendChild(qc);
+        });
+      }
+      
+    } else if(this.leftTab==='troops') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='Train Troops';
+      body.appendChild(title);
+      
+      // Army summary
+      const as=document.createElement('div');
+      as.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px;margin-bottom:8px;font-size:11px;color:var(--text-dim);';
+      as.innerHTML='<div style="font-family:\'Cinzel\',serif;font-size:11px;color:var(--gold-dim);margin-bottom:4px;">CURRENT ARMY</div>'+
+        Object.entries(STATE.army).filter(([,v])=>v>0).map(([t,v])=>`${TROOP_DEFS[t]?.icon||t} ${v}`).join(' · ')||'No troops';
+      body.appendChild(as);
+      
+      Object.entries(TROOP_DEFS).forEach(([type,def])=>{
+        const card=document.createElement('div');
+        card.className='troop-card';
+        const canA=canAfford(def.cost);
+        card.innerHTML=`
+          <div class="ticon">${def.icon}</div>
+          <div class="tinfo">
+            <div class="tname">${def.name} <span style="font-size:9px;color:var(--cyan)">[${def.type}]</span></div>
+            <div class="tstats">❤️${def.hp} ⚔️${def.dmg} 🏃${def.speed} 🎯${def.range} 👤${def.pop}</div>
+            <div class="tcost" style="color:${canA?'var(--gold)':'var(--red)'}">${fmtCost(def.cost)}</div>
+          </div>
+          <button class="troop-btn" onclick="Engine.trainTroop('${type}')" ${canA?'':'disabled'} style="${canA?'':'opacity:0.5;cursor:not-allowed'}"
+          >+1</button>`;
+        body.appendChild(card);
+      });
+      
+    } else if(this.leftTab==='research') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='Research Tree';
+      body.appendChild(title);
+      const hasLab = STATE.buildings.some(b=>b.type==='lab');
+      if(!hasLab) {
+        const warn=document.createElement('div');
+        warn.style.cssText='background:rgba(224,58,58,0.1);border:1px solid rgba(224,58,58,0.3);border-radius:6px;padding:10px;font-size:12px;color:var(--red);';
+        warn.textContent='⚗️ Build a Research Lab to unlock research!';
+        body.appendChild(warn);
+      }
+      RESEARCH_DEFS.forEach(rd=>{
+        const done=STATE.research[rd.id];
+        const reqOk=!rd.req||STATE.research[rd.req];
+        const node=document.createElement('div');
+        node.className='research-node'+(done?' researched':(!reqOk?' locked':''));
+        node.innerHTML=`
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+            <span style="font-size:16px">${rd.icon}</span>
+            <div>
+              <div class="rn-name">${rd.name} ${done?'✅':''}</div>
+              <div class="rn-desc">${rd.desc}</div>
+            </div>
+          </div>
+          <div class="rn-cost">${done?'Completed':fmtCost(rd.cost)+' · '+fmtTime(rd.time)}</div>`;
+        if(!done && reqOk) node.addEventListener('click',()=>doResearch(rd.id));
+        body.appendChild(node);
+      });
+      
+    } else if(this.leftTab==='stats') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='Player Stats';
+      body.appendChild(title);
+      const stats=[
+        ['Level',STATE.level],
+        ['XP',`${STATE.xp}/${STATE.level*100}`],
+        ['Trophies','🏆'+STATE.trophies],
+        ['Buildings',STATE.buildings.length],
+        ['Attacks',STATE.totalAttacks],
+        ['Wins',STATE.totalWins],
+        ['Win Rate',STATE.totalAttacks?Math.floor(STATE.totalWins/STATE.totalAttacks*100)+'%':'N/A'],
+        ['Login Streak','🔥'+STATE.loginStreak+' days'],
+        ['Season',STATE.season],
+        ['Weather',STATE.weather],
+        ['Day',STATE.day],
+        ['Alliance',STATE.allianceId?GLOBAL_SERVER_DB.alliances[STATE.allianceId]?.name||STATE.allianceId:'None'],
+        ['Total Built',STATE.totalBuilt],
+        ['Research Done',Object.keys(STATE.research).length+'/'+RESEARCH_DEFS.length],
+        ['Army Size',Object.values(STATE.army).reduce((a,b)=>a+b,0)],
+      ];
+      stats.forEach(([label,val])=>{
+        const row=document.createElement('div'); row.className='stat-row';
+        row.innerHTML=`<span class="stat-label">${label}</span><span class="stat-val">${val}</span>`;
+        body.appendChild(row);
+      });
+      
+      // Production rates
+      const pt=document.createElement('div'); pt.className='section-title'; pt.textContent='Production / sec';
+      body.appendChild(pt);
+      Object.entries(STATE.productionRates).forEach(([r,v])=>{
+        if(v===0) return;
+        const row=document.createElement('div'); row.className='stat-row';
+        row.innerHTML=`<span class="stat-label">${r}</span><span class="stat-val" style="color:var(--green)">+${v.toFixed(2)}/s</span>`;
+        body.appendChild(row);
+      });
+    }
+  },
+  
+  renderRight() {
+    const body = document.getElementById('right-body');
+    if(!body) return;
+    body.innerHTML='';
+    
+    if(this.rightTab==='world') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='World State';
+      body.appendChild(title);
+      
+      const ws=document.createElement('div');
+      ws.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:8px;';
+      const wi=['spring','summer','autumn','winter'].indexOf(STATE.season);
+      const seasonIcons=['🌸','☀️','🍂','❄️'];
+      const weatherIcons={clear:'☀️',rain:'🌧️',fog:'🌫️',storm:'⛈️',snow:'❄️',heatwave:'🔥'};
+      ws.innerHTML=`
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><div style="font-size:10px;color:var(--text-dim)">SEASON</div><div style="font-size:14px">${seasonIcons[wi]} ${STATE.season}</div></div>
+          <div><div style="font-size:10px;color:var(--text-dim)">WEATHER</div><div style="font-size:14px">${weatherIcons[STATE.weather]||'?'} ${STATE.weather}</div></div>
+          <div><div style="font-size:10px;color:var(--text-dim)">DAY</div><div style="font-family:'Share Tech Mono';font-size:13px;color:var(--gold)">${STATE.day}</div></div>
+          <div><div style="font-size:10px;color:var(--text-dim)">ONLINE</div><div style="font-size:13px;color:var(--green)">${Object.keys(GLOBAL_SERVER_DB.players).length} players</div></div>
+        </div>`;
+      body.appendChild(ws);
+      
+      // Active effects
+      if(Object.keys(STATE.worldBonus).length) {
+        const eb=document.createElement('div');
+        eb.style.cssText='background:rgba(58,224,106,0.07);border:1px solid rgba(58,224,106,0.2);border-radius:6px;padding:8px;margin-bottom:8px;';
+        eb.innerHTML='<div style="font-size:10px;color:var(--green);margin-bottom:4px;">ACTIVE BONUSES</div>'+
+          Object.entries(STATE.worldBonus).map(([k,v])=>`<div style="font-size:11px;color:var(--text-dim)">${k}: <span style="color:var(--green)">×${v}</span></div>`).join('');
+        body.appendChild(eb);
+      }
+      
+      const et=document.createElement('div'); et.className='section-title'; et.textContent='Active Events';
+      body.appendChild(et);
+      
+      World.events.slice(-4).forEach(ev=>{
+        const card=document.createElement('div');
+        card.className='event-card'+(ev.type==='danger'?' danger':ev.type==='boost'?' boost':'');
+        card.innerHTML=`<div class="event-name">${ev.name}</div><div class="event-desc">${ev.desc}</div>`;
+        body.appendChild(card);
+      });
+      
+      // Attack history
+      if(STATE.attackHistory.length) {
+        const at=document.createElement('div'); at.className='section-title'; at.textContent='Recent Battles';
+        body.appendChild(at);
+        STATE.attackHistory.slice(0,5).forEach(h=>{
+          const card=document.createElement('div');
+          card.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:4px;padding:6px 8px;margin-bottom:4px;display:flex;align-items:center;gap:8px;font-size:11px;';
+          card.innerHTML=`<span style="color:${h.result==='win'?'var(--green)':'var(--red)'}">${h.result==='win'?'⚔️':'💀'}</span>
+            <span style="flex:1;color:var(--text-dim)">${h.enemy}</span>
+            <span style="color:var(--gold);font-family:'Share Tech Mono'">${h.result==='win'?'+'+h.loot:'-'} gold</span>
+            <span style="color:var(--text-dim)">${h.pct}%</span>`;
+          body.appendChild(card);
+        });
+      }
+      
+    } else if(this.rightTab==='alliance') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='Alliance';
+      body.appendChild(title);
+      
+      if(STATE.allianceId) {
+        const al = GLOBAL_SERVER_DB.alliances[STATE.allianceId];
+        if(al) {
+          const header=document.createElement('div');
+          header.style.cssText='background:rgba(200,169,74,0.08);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:8px;';
+          header.innerHTML=`<div style="font-family:'Cinzel',serif;font-size:14px;color:var(--gold)">${al.tag} ${al.name}</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:3px;">Level ${al.level} · ${al.members.length} members</div>`;
+          body.appendChild(header);
+          
+          const mt=document.createElement('div'); mt.className='section-title'; mt.textContent='Members';
+          body.appendChild(mt);
+          
+          al.members.slice(0,8).forEach(mid=>{
+            const m=GLOBAL_SERVER_DB.players[mid];
+            if(!m) return;
+            const isOnline = Date.now()-m.lastActive < 60000;
+            const row=document.createElement('div'); row.className='alliance-member';
+            row.innerHTML=`<div class="am-avatar">${m.avatar||'⚔️'}</div>
+              <div class="am-name">${m.username}</div>
+              <div class="am-rank">Lv.${m.level}</div>
+              <div class="${isOnline?'am-online':'am-offline'}"></div>`;
+            body.appendChild(row);
+          });
+          
+          const lb=document.createElement('button'); lb.className='btn-primary btn-red';
+          lb.textContent='🚪 Leave Alliance'; lb.style.marginTop='8px';
+          lb.addEventListener('click',leaveAlliance);
+          body.appendChild(lb);
+        }
+      } else {
+        const intro=document.createElement('div');
+        intro.style.cssText='font-size:12px;color:var(--text-dim);margin-bottom:10px;';
+        intro.textContent='Join an alliance for bonuses, shared resources, and alliance wars!';
+        body.appendChild(intro);
+        
+        Object.values(GLOBAL_SERVER_DB.alliances).forEach(al=>{
+          const card=document.createElement('div');
+          card.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;cursor:pointer;transition:all 0.2s;';
+          card.innerHTML=`<div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold)">${al.tag} ${al.name}</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:3px;">Lv.${al.level} · ${al.members.length} members</div>
+            <button class="btn-primary" style="margin-top:6px;">Join</button>`;
+          card.querySelector('button').addEventListener('click',()=>joinAlliance(al.id));
+          body.appendChild(card);
+        });
+      }
+      
+    } else if(this.rightTab==='leaderboard') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='Global Rankings';
+      body.appendChild(title);
+      
+      const sorted = Object.values(GLOBAL_SERVER_DB.players).sort((a,b)=>b.trophies-a.trophies);
+      
+      sorted.slice(0,20).forEach((p,i)=>{
+        const isSelf = p.id===STATE.player?.id;
+        const entry=document.createElement('div');
+        entry.className='lb-entry'+(isSelf?' self':'');
+        const rankColors=['#f0c84a','#c0c0c0','#cd7f32'];
+        const rankStr=i<3?['🥇','🥈','🥉'][i]:(i+1).toString();
+        entry.innerHTML=`<div class="lb-rank" style="${i<3?'font-size:14px;':''}color:${rankColors[i]||'var(--gold-dim)'}">${rankStr}</div>
+          <div class="lb-avatar">${p.avatar||'⚔️'}</div>
+          <div class="lb-name">${p.username}${isSelf?' (You)':''}</div>
+          <div class="lb-trophies">🏆${p.trophies}</div>`;
+        body.appendChild(entry);
+      });
+      
+    } else if(this.rightTab==='battle') {
+      const title=document.createElement('div'); title.className='section-title'; title.textContent='Battle Center';
+      body.appendChild(title);
+      
+      const armyTotal=Object.values(STATE.army).reduce((a,b)=>a+b,0);
+      const as2=document.createElement('div');
+      as2.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px;margin-bottom:8px;';
+      as2.innerHTML=`<div style="font-size:10px;color:var(--text-dim);margin-bottom:4px;">YOUR ARMY (${armyTotal} total)</div>`+
+        Object.entries(STATE.army).filter(([,v])=>v>0).map(([t,v])=>`<span style="margin-right:8px;">${TROOP_DEFS[t]?.icon||t}×${v}</span>`).join('');
+      body.appendChild(as2);
+      
+      const attackBtn=document.createElement('button'); attackBtn.className='btn-primary';
+      attackBtn.textContent='⚔️ Find Enemy & Attack';
+      attackBtn.style.marginBottom='10px';
+      attackBtn.addEventListener('click',startAttack);
+      body.appendChild(attackBtn);
+      
+      // Research bonuses active
+      if(Object.keys(STATE.researchBonuses).length) {
+        const rb=document.createElement('div'); rb.className='section-title'; rb.textContent='Combat Bonuses';
+        body.appendChild(rb);
+        Object.entries(STATE.researchBonuses).forEach(([k,v])=>{
+          const r=document.createElement('div'); r.className='stat-row';
+          r.innerHTML=`<span class="stat-label">${k.replace('_',' ')}</span><span class="stat-val" style="color:var(--green)">+${Math.floor(v*100)}%</span>`;
+          body.appendChild(r);
+        });
+      }
+      
+      const bt=document.createElement('div'); bt.className='section-title'; bt.textContent='Battle Log';
+      body.appendChild(bt);
+      const logEl=document.createElement('div'); logEl.id='battle-log-right';
+      logEl.style.cssText='font-family:"Share Tech Mono";font-size:10px;max-height:100px;overflow-y:auto;color:var(--text-dim);';
+      logEl.innerHTML=STATE.attackHistory.slice(0,10).map(h=>
+        `<span style="color:${h.result==='win'?'var(--green)':'var(--red)'}">${h.result==='win'?'WIN':'LOSS'}</span> vs ${h.enemy} — ${h.pct}% — ${h.result==='win'?'+'+h.loot+' gold':'defeat'}`
+      ).join('<br>')||'No battles yet.';
+      body.appendChild(logEl);
+    }
+  },
+  
+  openModal(type, data={}) {
+    const overlay=document.getElementById('modal-overlay');
+    const title=document.getElementById('modal-title');
+    const mbody=document.getElementById('modal-body');
+    overlay.classList.add('open');
+    
+    if(type==='attackSelect') {
+      title.textContent='⚔️ Choose Target';
+      mbody.innerHTML='';
+      const info=document.createElement('div');
+      info.style.cssText='font-size:12px;color:var(--text-dim);margin-bottom:10px;';
+      info.textContent='Select an enemy base to attack. Stronger enemies yield more loot!';
+      mbody.appendChild(info);
+      (data.enemies||[]).forEach(enemy=>{
+        const card=document.createElement('div');
+        card.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;cursor:pointer;transition:all 0.2s;';
+        const diff = Math.abs(enemy.trophies - STATE.trophies);
+        const diffColor = diff<200?'var(--green)':diff<500?'var(--gold)':'var(--red)';
+        card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;">
+          <div style="font-size:20px">${enemy.avatar||'⚔️'}</div>
+          <div style="flex:1">
+            <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--text-bright)">${enemy.username}</div>
+            <div style="font-size:11px;color:var(--text-dim)">Lv.${enemy.level} · 🏆${enemy.trophies} buildings:${enemy.buildings}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:'Share Tech Mono';font-size:11px;color:${diffColor}">⚔️ ${diff<200?'Easy':diff<500?'Medium':'Hard'}</div>
+            <div style="font-family:'Share Tech Mono';font-size:10px;color:var(--gold)">~${Math.floor((enemy.resources?.gold||500)*0.2)} loot</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:6px;">⚔️ Attack</button>`;
+        card.querySelector('button').addEventListener('click',()=>{
+          this.closeModal();
+          Combat.start(enemy);
+        });
+        mbody.appendChild(card);
+      });
+      
+    } else if(type==='battleReport') {
+      title.textContent=data.victory?'🏆 VICTORY!':'💀 Defeat';
+      mbody.innerHTML=`
+        <div style="text-align:center;padding:16px 0;">
+          <div style="font-size:48px;margin-bottom:10px;">${data.victory?'🏆':'💀'}</div>
+          <div style="font-family:'Cinzel',serif;font-size:18px;color:${data.victory?'var(--green)':'var(--red)'};margin-bottom:8px;">${data.victory?'VICTORY':'DEFEAT'}</div>
+          <div style="font-size:13px;color:var(--text-dim);margin-bottom:4px;">Enemy: ${data.enemy}</div>
+          <div style="font-size:13px;color:var(--gold);margin-bottom:4px;">🏚️ Destruction: ${data.pct}%</div>
+          <div style="font-size:13px;color:var(--gold)">💰 Looted: ${data.loot} gold</div>
+        </div>`;
+      const closeBtn=document.createElement('button'); closeBtn.className='btn-primary';
+      closeBtn.textContent='Continue'; closeBtn.addEventListener('click',()=>this.closeModal());
+      mbody.appendChild(closeBtn);
+      
+    } else if(type==='shop') {
+      title.textContent='🏪 Shop';
+      mbody.innerHTML='';
+      const items=[
+        { name:'500 Gold', icon:'💰', cost:{gems:5}, give:{gold:500} },
+        { name:'Speed Up (10m)', icon:'⏩', cost:{gems:3}, effect:'speedup' },
+        { name:'100 Gems', icon:'💎', cost:{gold:2000}, give:{gems:100} },
+        { name:'Resource Boost 2x', icon:'⚡', cost:{gems:15}, effect:'boost2x' },
+        { name:'Full Army Heal', icon:'💊', cost:{gems:10}, effect:'heal_army' },
+        { name:'Worker Skip', icon:'🔨', cost:{gems:8}, effect:'worker_skip' },
+      ];
+      items.forEach(item=>{
+        const card=document.createElement('div');
+        card.style.cssText='background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:6px;display:flex;align-items:center;gap:10px;';
+        const canA=canAfford(item.cost);
+        card.innerHTML=`<div style="font-size:24px">${item.icon}</div>
+          <div style="flex:1">
+            <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--text-bright)">${item.name}</div>
+            <div style="font-family:'Share Tech Mono';font-size:10px;color:${canA?'var(--gold)':'var(--red)'}">${fmtCost(item.cost)}</div>
+          </div>
+          <button class="btn-primary" style="width:60px;" ${canA?'':'disabled'}>Buy</button>`;
+        card.querySelector('button').addEventListener('click',()=>{
+          if(!canAfford(item.cost)) return;
+          spend(item.cost);
+          if(item.give) Object.entries(item.give).forEach(([r,v])=>STATE.resources[r]=Math.min(STATE.maxResources[r]||9999,STATE.resources[r]+v));
+          if(item.effect==='speedup') {
+            const upgrading=STATE.buildings.find(b=>b.upgrading);
+            if(upgrading) { upgrading.upgradeRemaining=Math.max(0,upgrading.upgradeRemaining-600); notify('⏩ 10 min skipped!','good'); }
+          }
+          if(item.effect==='boost2x') { STATE.worldBonus.allProd=2; notify('⚡ 2x production for 5 min!','good'); setTimeout(()=>delete STATE.worldBonus.allProd,300000); }
+          if(item.effect==='heal_army') { Object.keys(STATE.army).forEach(t=>STATE.army[t]=(STATE.army[t]||0)+3); notify('💊 Army reinforced!','good'); }
+          UI.updateResources();
+          notify('Purchase complete!','good');
+        });
+        mbody.appendChild(card);
+      });
+      
+    } else if(type==='alliance') {
+      UI.switchRightTab('alliance');
+      return;
+      
+    } else if(type==='confirm') {
+      title.textContent=data.title||'Confirm';
+      mbody.innerHTML=`<div style="text-align:center;padding:10px 0;font-size:13px;color:var(--text-dim);">${data.message||'Are you sure?'}</div>`;
+      const btns=document.createElement('div'); btns.style.cssText='display:flex;gap:8px;margin-top:12px;';
+      const yes=document.createElement('button'); yes.className='btn-primary btn-red'; yes.textContent='Yes, Continue';
+      yes.addEventListener('click',()=>{ if(data.onConfirm) data.onConfirm(); this.closeModal(); });
+      const no=document.createElement('button'); no.className='btn-primary'; no.textContent='Cancel';
+      no.addEventListener('click',()=>this.closeModal());
+      btns.appendChild(yes); btns.appendChild(no);
+      mbody.appendChild(btns);
+    }
+  },
+  
+  closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+};
+
+// ===== NOTIFICATIONS =====
+function notify(msg, type='info') {
+  const container = document.getElementById('notif-container');
+  const el = document.createElement('div');
+  el.className=`notif ${type}`;
+  el.textContent=msg;
+  container.appendChild(el);
+  setTimeout(()=>el.remove(), 4100);
+}
+
+// ===== SCREEN SHAKE =====
+function screenShake() {
+  const gc=document.getElementById('center-panel');
+  if(gc) { gc.classList.add('shake'); setTimeout(()=>gc.classList.remove('shake'),450); }
+}
+
+// ===== FLOATING RESOURCE =====
+function floatResource(x, y, text, color='#c8a94a') {
+  const gc=document.getElementById('grid-container');
+  const el=document.createElement('div');
+  el.className='float-res';
+  el.textContent=text;
+  el.style.cssText=`left:${x}px;top:${y}px;color:${color};`;
+  gc.appendChild(el);
+  setTimeout(()=>el.remove(),1600);
+}
+
+// ===== GAME LOOP =====
+const Loop = {
+  lastTick: 0,
+  tickInterval: 1000,
+  slowTickCounter: 0,
+  slowTickInterval: 15,
+  
+  start() {
+    this.lastTick = Date.now();
+    this.run();
+  },
+  
+  run() {
+    const now = Date.now();
+    const dt = (now - this.lastTick) / 1000;
+    this.lastTick = now;
+    
+    this.tick(dt);
+    setTimeout(()=>this.run(), this.tickInterval);
+  },
+  
+  tick(dt) {
+    STATE.totalTicks++;
+    
+    tickProduction(dt);
+    tickUpgrades(dt);
+    World.tick(dt);
+    AI.tick();
+    
+    this.slowTickCounter++;
+    if(this.slowTickCounter >= this.slowTickInterval) {
+      this.slowTickCounter = 0;
+      this.slowTick();
+    }
+    
+    UI.updateResources();
+    
+    // Auto save every 60 ticks
+    if(STATE.totalTicks%60===0) Save.save();
+  },
+  
+  slowTick() {
+    Sync.sync();
+    UI.renderBuildings();
+    UI.updatePlayerInfo();
+    // Random float
+    const producers = STATE.buildings.filter(b=>BUILDING_DEFS[b.type]?.prod && !b.upgrading);
+    if(producers.length) {
+      const b = randChoice(producers);
+      const def = BUILDING_DEFS[b.type];
+      const entries = Object.entries(def.prod);
+      if(entries.length) {
+        const [res,val]=entries[0];
+        const icons={gold:'💰',wood:'🪵',stone:'🪨',food:'🌾',gems:'💎'};
+        floatResource(b.gx*CELL_SIZE+randInt(-10,10), b.gy*CELL_SIZE, `+${fmt(val*b.level*15)} ${icons[res]||res}`, '#c8a94a');
+      }
+    }
+  }
+};
+
+// ===== PLAYER CREATION =====
+const createPlayer = () => {
+  const input=document.getElementById('username-input');
+  const name=(input?.value||'').trim();
+  if(!name||name.length<2) { notify('Username too short!','warn'); return; }
+  STATE.player = {
+    id: 'player_'+uid(),
+    username: name,
+    avatar: '⚔️',
+    created: Date.now()
+  };
+  document.getElementById('username-screen').classList.remove('open');
+  initNewGame();
+  Save.save();
+  notify(`Welcome to Iron Realm, ${name}!`,'good');
+};
+
+function initNewGame() {
+  initGrid();
+  // Place starter buildings
+  placeBuilding('townhall', 8, 8);
+  placeBuilding('goldmine', 4, 4);
+  placeBuilding('lumbermill', 12, 4);
+  placeBuilding('farm', 4, 12);
+  placeBuilding('house', 12, 13);
+  placeBuilding('tower', 6, 7);
+  placeBuilding('wall', 7, 7);
+  generateDailyQuests();
+  STATE.resources = { gold:1000, wood:600, stone:400, food:400, gems:30 };
+  UI.init();
+  notify('🏰 Build your empire! Click buildings on the left to place them.','info');
+  setTimeout(()=>notify('💡 TIP: Upgrade your Town Hall to unlock more buildings.','info'),3000);
+}
+
+// ===== LOAD SYSTEM =====
+async function loadGame() {
+  const bar=document.getElementById('load-bar-fill');
+  const status=document.getElementById('load-status');
+  const steps=[
+    [10,'Initializing engine...'],
+    [25,'Loading world systems...'],
+    [40,'Generating AI players...'],
+    [55,'Syncing global datastore...'],
+    [70,'Loading player data...'],
+    [85,'Rendering world...'],
+    [100,'Ready!'],
+  ];
+  
+  for(const [pct,msg] of steps) {
+    bar.style.width=pct+'%';
+    status.textContent=msg;
+    await new Promise(r=>setTimeout(r,180+Math.random()*120));
+  }
+  
+  AI.init();
+  World.init();
+  
+  const loaded = Save.load();
+  
+  setTimeout(()=>{
+    document.getElementById('load-screen').style.transition='opacity 0.5s';
+    document.getElementById('load-screen').style.opacity='0';
+    setTimeout(()=>{ document.getElementById('load-screen').style.display='none'; }, 500);
+    
+    if(!loaded || !STATE.player) {
+      document.getElementById('username-screen').classList.add('open');
+      initGrid();
+    } else {
+      initGrid();
+      UI.init();
+      Loop.start();
+      notify(`Welcome back, ${STATE.player.username}!`,'good');
+    }
+  }, 200);
+}
+
+// ===== PUBLIC API =====
+return {
+  UI, Save, Sync, Loop, Combat, World, AI,
+  createPlayer, upgradeSelected, sellSelected, startAttack,
+  collectAllResources, openShop, confirmReset, trainTroop,
+  init: loadGame
+};
+
+})();
+
+// ===== BOOT =====
+window.addEventListener('load', () => {
+  Engine.init().then(()=>{
+    // Start loop after player creation too
+    if(window._loopStarted) return;
+    const origCreate = Engine.createPlayer.bind(Engine);
+    Engine.createPlayer = function() {
+      origCreate();
+      if(!window._loopStarted) { window._loopStarted=true; Engine.Loop.start(); }
+    };
+  });
+});
+</script>
+</body>
+</html>
